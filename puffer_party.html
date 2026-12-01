@@ -1,0 +1,2997 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUFFER PARTY — Deep-Sea Arena</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', '"Inter"', 'system-ui', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --abyss-top: #07192b;
+      --abyss-mid: #0d2b45;
+      --abyss-bot: #154366;
+      --glass-bg: rgba(9, 25, 42, 0.80);
+      --glass-sub: rgba(15, 38, 62, 0.72);
+      --glass-border: rgba(125, 211, 252, 0.22);
+      --glass-highlight: rgba(186, 230, 253, 0.14);
+      --neon-cyan: #38BDF8;
+      --neon-pink: #FB7185;
+      --puffer-gold: #FACC15;
+      --puffer-coral: #F43F5E;
+      --emerald-ok: #34D399;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 18%, #154366 0%, #0b243b 52%, #05111e 100%);
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Smooth Frosted-Glass Marine Surfaces */
+    .marine-glass {
+      background: linear-gradient(180deg, rgba(14, 37, 61, 0.86) 0%, rgba(8, 22, 38, 0.88) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 18px 42px -12px rgba(2, 9, 18, 0.78),
+        inset 0 1px 0 0 var(--glass-highlight);
+    }
+
+    .marine-subcard {
+      background: rgba(6, 18, 31, 0.62);
+      border: 1px solid rgba(125, 211, 252, 0.14);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Tactile 3D Pill & Rounded Buttons */
+    .tactile-btn {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, filter 0.16s ease;
+    }
+
+    .tactile-btn:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      filter: brightness(1.06);
+    }
+
+    .tactile-btn:active:not(:disabled) {
+      transform: translateY(1.5px) scale(0.985);
+    }
+
+    .cta-glow-cyan {
+      background: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 100%);
+      box-shadow:
+        0 10px 26px -6px rgba(14, 165, 233, 0.62),
+        0 3px 0 0 #0369A1,
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .cta-glow-cyan:active:not(:disabled) {
+      box-shadow:
+        0 4px 14px -4px rgba(14, 165, 233, 0.5),
+        0 1px 0 0 #0369A1;
+    }
+
+    .cta-glow-emerald {
+      background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+      box-shadow:
+        0 10px 26px -6px rgba(16, 185, 129, 0.58),
+        0 3px 0 0 #047857,
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+    }
+
+    /* Custom Sleek Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(5, 17, 30, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.32);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.55);
+    }
+
+    /* Animations */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes activeRingPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.14); opacity: 0.45; }
+    }
+
+    @keyframes pipShakeCalm {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-1px, 1px) rotate(-0.8deg); }
+      75% { transform: translate(1px, -1px) rotate(0.8deg); }
+    }
+
+    @keyframes pipShakeWarn {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-3px, 1.5px) rotate(-2deg); }
+      50% { transform: translate(3px, -1.5px) rotate(2deg); }
+      75% { transform: translate(-2px, -1.5px) rotate(-1.4deg); }
+    }
+
+    @keyframes pipShakePanic {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-5px, -2.5px) rotate(-3.2deg); }
+      40% { transform: translate(5px, 2.5px) rotate(3.2deg); }
+      60% { transform: translate(-4px, 3px) rotate(-2.6deg); }
+      80% { transform: translate(4px, -3px) rotate(2.6deg); }
+    }
+
+    @keyframes screenPopShake {
+      0%, 100% { transform: translate(0, 0); }
+      12% { transform: translate(-9px, -6px); }
+      24% { transform: translate(9px, 5px); }
+      36% { transform: translate(-7px, 6px); }
+      48% { transform: translate(7px, -5px); }
+      65% { transform: translate(-4px, 3px); }
+      82% { transform: translate(4px, -3px); }
+    }
+
+    @keyframes coralFlash {
+      0% { opacity: 0.42; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes bubblePopIn {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.84); }
+      100% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+    }
+
+    @keyframes inputRejectShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-float-bob { animation: floatBob 2.6s ease-in-out infinite; }
+    .animate-ring-pulse { animation: activeRingPulse 1.3s ease-in-out infinite; }
+    .animate-pip-calm { animation: pipShakeCalm 1.5s ease-in-out infinite; }
+    .animate-pip-warn { animation: pipShakeWarn 0.24s linear infinite; }
+    .animate-pip-panic { animation: pipShakePanic 0.11s linear infinite; }
+    .animate-screen-shake { animation: screenPopShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    .animate-coral-flash { animation: coralFlash 0.55s ease-out forwards; }
+    .animate-bubble-pop { animation: bubblePopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-input-shake { animation: inputRejectShake 0.28s ease-in-out; }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-white">
+
+  <!-- ANIMATED DEEP-SEA CAUSTICS & RISING BUBBLES CANVAS -->
+  <canvas id="seabed-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- JAGGED ABYSSAL ROCK-WALL SILHOUETTES (LEFT & RIGHT EDGES LIKE REFERENCE) -->
+  <svg class="fixed top-0 left-0 h-full w-7 sm:w-14 pointer-events-none z-0 opacity-85" viewBox="0 0 60 800" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,0 L34,0 L22,68 L44,142 L18,225 L48,312 L24,410 L42,505 L16,605 L38,708 L20,800 L0,800 Z" fill="#04101c" />
+    <path d="M0,0 L20,0 L12,75 L26,155 L10,240 L28,330 L14,430 L24,525 L8,625 L22,720 L10,800 L0,800 Z" fill="#020911" />
+  </svg>
+  <svg class="fixed top-0 right-0 h-full w-7 sm:w-14 pointer-events-none z-0 opacity-85" viewBox="0 0 60 800" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M60,0 L26,0 L38,74 L16,154 L42,238 L14,326 L36,422 L18,518 L44,616 L22,714 L38,800 L60,800 Z" fill="#04101c" />
+    <path d="M60,0 L40,0 L48,80 L34,162 L50,248 L32,338 L46,438 L36,532 L52,632 L38,728 L48,800 L60,800 Z" fill="#020911" />
+  </svg>
+
+  <!-- CORAL POP SCREEN FLASH OVERLAY -->
+  <div id="coral-flash-overlay" class="hidden fixed inset-0 z-50 bg-rose-500 pointer-events-none"></div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: SLEEK FROSTED-GLASS LOBBY & SETUP                         -->
+    <!-- =================================================================== -->
+    <main id="lobby-view" class="flex-grow max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-9 flex flex-col justify-center gap-5">
+
+      <!-- Top Floating Utility Pill Bar -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full marine-glass text-xs font-mono font-semibold text-sky-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>KRILLION PARTY ARENA</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="lobby-sfx-btn"
+            type="button"
+            class="tactile-btn h-10 px-3.5 rounded-full marine-glass flex items-center gap-1.5 text-xs font-mono font-bold text-slate-200 cursor-pointer"
+            title="Toggle Sound Effects"
+          >
+            <span id="lobby-sfx-icon">🔊</span>
+            <span id="lobby-sfx-text" class="hidden sm:inline">SFX ON</span>
+          </button>
+          <button
+            id="lobby-howto-btn"
+            type="button"
+            class="tactile-btn h-10 px-3.5 rounded-full marine-glass flex items-center gap-1.5 text-xs font-mono font-bold text-sky-300 cursor-pointer"
+          >
+            <span>?</span>
+            <span>RULES</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Frosted-Glass Setup Card -->
+      <section class="marine-glass rounded-3xl p-5 sm:p-7 space-y-6">
+
+        <!-- Hero Header with Floating Mini Puffer Mascot -->
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-b from-sky-400/20 to-amber-400/15 border border-sky-300/30 flex items-center justify-center shrink-0 shadow-lg">
+            <svg class="w-13 h-13 sm:w-16 sm:h-16 animate-float-bob" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <ellipse cx="50" cy="88" rx="24" ry="5" fill="rgba(2,10,20,0.45)" />
+              <!-- Spikes -->
+              <g fill="#FDE68A" stroke="#78350F" stroke-width="1.5">
+                <polygon points="50,8 46,20 54,20" />
+                <polygon points="50,90 46,78 54,78" />
+                <polygon points="10,49 22,45 22,53" />
+                <polygon points="90,49 78,45 78,53" />
+                <polygon points="22,21 32,26 27,32" />
+                <polygon points="78,21 68,26 73,32" />
+                <polygon points="22,77 32,72 27,66" />
+                <polygon points="78,77 68,72 73,66" />
+              </g>
+              <!-- Body -->
+              <circle cx="50" cy="49" r="30" fill="#FACC15" stroke="#92400E" stroke-width="2" />
+              <!-- Cream Belly -->
+              <path d="M23,54 Q50,64 77,54 A30,30 0 0,1 23,54 Z" fill="#FEF9C3" />
+              <!-- Dorsal Spots -->
+              <circle cx="38" cy="31" r="3" fill="#B45309" opacity="0.65" />
+              <circle cx="52" cy="27" r="3.5" fill="#B45309" opacity="0.65" />
+              <circle cx="64" cy="33" r="2.8" fill="#B45309" opacity="0.65" />
+              <!-- Eyes -->
+              <circle cx="39" cy="44" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+              <circle cx="61" cy="44" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" />
+              <circle cx="41" cy="44" r="3" fill="#0F172A" />
+              <circle cx="63" cy="44" r="3" fill="#0F172A" />
+              <!-- Pout -->
+              <ellipse cx="50" cy="56" rx="6" ry="4" fill="#FB7185" stroke="#881337" stroke-width="1.6" />
+            </svg>
+          </div>
+
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 font-mono text-[10px] font-bold text-amber-300 uppercase tracking-wider">
+              PER-TURN TIMER · FIXED HEARTS
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              PUFFER PARTY
+            </h1>
+            <p class="text-xs sm:text-sm text-sky-200/80 leading-snug">
+              Pip rotates and points right at you. Name a match before your individual countdown hits zero!
+            </p>
+          </div>
+        </div>
+
+        <!-- Segmented Pill Mode Switcher -->
+        <div class="p-1.5 rounded-full marine-subcard grid grid-cols-3 gap-1.5">
+          <button
+            type="button"
+            data-mode="solo"
+            class="mode-pill-btn tactile-btn py-2.5 px-3 rounded-full font-display font-bold text-xs sm:text-sm transition-all cursor-pointer bg-sky-400 text-slate-950 shadow-md"
+          >
+            Solo vs Bots
+          </button>
+          <button
+            type="button"
+            data-mode="passplay"
+            class="mode-pill-btn tactile-btn py-2.5 px-3 rounded-full font-display font-bold text-xs sm:text-sm transition-all cursor-pointer text-slate-300 hover:text-white"
+          >
+            Pass &amp; Play
+          </button>
+          <button
+            type="button"
+            data-mode="online"
+            class="mode-pill-btn tactile-btn py-2.5 px-3 rounded-full font-display font-bold text-xs sm:text-sm transition-all cursor-pointer text-slate-300 hover:text-white"
+          >
+            Online Room
+          </button>
+        </div>
+
+        <!-- Player Name & Bioluminescent Sea-Creature Token Picker -->
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <!-- Name Pill Input -->
+            <div class="flex-grow space-y-1.5">
+              <label for="player-name-input" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-sky-300/90 pl-1">
+                Your Diver Handle
+              </label>
+              <div class="flex items-center gap-2">
+                <input
+                  id="player-name-input"
+                  type="text"
+                  maxlength="14"
+                  value="lucas"
+                  placeholder="Enter your name..."
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-950/75 border border-sky-400/25 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/25 text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition-all"
+                />
+                <button
+                  id="random-name-btn"
+                  type="button"
+                  class="tactile-btn h-10 w-11 rounded-xl marine-subcard hover:border-sky-400/50 flex items-center justify-center text-base shrink-0 cursor-pointer"
+                  title="Random Sea Handle"
+                >
+                  🎲
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 Bioluminescent Creature Tokens -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-sky-300/90">
+                Bioluminescent Avatar
+              </span>
+              <span id="selected-token-label" class="font-mono text-[11px] font-bold text-rose-400">
+                NEON KRILL
+              </span>
+            </div>
+            <div id="token-picker-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE-SPECIFIC PANEL: SOLO VS BOTS -->
+        <div id="setup-solo-section" class="space-y-4 pt-1 border-t border-sky-400/15">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Table Size (2 to 10 players like the 10-pedestal screenshot!) -->
+            <div class="marine-subcard rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold text-sky-300 uppercase">Table Size</span>
+                <span id="solo-size-badge" class="font-mono text-xs font-extrabold text-white">6 Players</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-solo-size="2" class="solo-size-pill tactile-btn px-3 py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">2</button>
+                <button type="button" data-solo-size="4" class="solo-size-pill tactile-btn px-3 py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">4</button>
+                <button type="button" data-solo-size="6" class="solo-size-pill tactile-btn px-3 py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">6</button>
+                <button type="button" data-solo-size="8" class="solo-size-pill tactile-btn px-3 py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">8</button>
+                <button type="button" data-solo-size="10" class="solo-size-pill tactile-btn px-3 py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">10</button>
+              </div>
+            </div>
+
+            <!-- Turn Countdown Timer -->
+            <div class="marine-subcard rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold text-sky-300 uppercase">Turn Timer</span>
+                <span id="solo-timer-badge" class="font-mono text-xs font-extrabold text-amber-300">12s / turn</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" data-solo-timer="10" class="solo-timer-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">10s</button>
+                <button type="button" data-solo-timer="12" class="solo-timer-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">12s</button>
+                <button type="button" data-solo-timer="15" class="solo-timer-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">15s</button>
+                <button type="button" data-solo-timer="20" class="solo-timer-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">20s</button>
+              </div>
+            </div>
+
+            <!-- Fixed Hearts -->
+            <div class="marine-subcard rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold text-sky-300 uppercase">Fixed Hearts</span>
+                <span id="solo-hearts-badge" class="font-mono text-xs font-extrabold text-rose-400">2 ❤️</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" data-solo-hearts="2" class="solo-hearts-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">2❤️</button>
+                <button type="button" data-solo-hearts="3" class="solo-hearts-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">3❤️</button>
+                <button type="button" data-solo-hearts="4" class="solo-hearts-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">4❤️</button>
+                <button type="button" data-solo-hearts="5" class="solo-hearts-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">5❤️</button>
+              </div>
+            </div>
+
+            <!-- Bot Speed -->
+            <div class="marine-subcard rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold text-sky-300 uppercase">Bot Pace</span>
+                <span id="solo-diff-badge" class="font-mono text-xs font-extrabold text-emerald-400">Balanced</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-solo-diff="chill" class="solo-diff-pill tactile-btn py-1.5 rounded-full font-mono text-[11px] font-bold cursor-pointer">Chill</button>
+                <button type="button" data-solo-diff="balanced" class="solo-diff-pill tactile-btn py-1.5 rounded-full font-mono text-[11px] font-bold cursor-pointer">Balanced</button>
+                <button type="button" data-solo-diff="krillion" class="solo-diff-pill tactile-btn py-1.5 rounded-full font-mono text-[11px] font-bold cursor-pointer">Krillion</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prompt Rotation Pill Switch -->
+          <div class="marine-subcard rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <div class="text-xs font-bold text-white">Category Rotation</div>
+              <div class="text-[11px] text-slate-400">Classic Chain keeps one category until a POP, or switch every turn.</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-rot="classic_chain" class="rot-pill-btn tactile-btn px-3 py-1.5 rounded-full font-mono text-[11px] font-bold cursor-pointer">
+                Classic Chain
+              </button>
+              <button type="button" data-rot="each_turn" class="rot-pill-btn tactile-btn px-3 py-1.5 rounded-full font-mono text-[11px] font-bold cursor-pointer">
+                Each Turn
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="start-solo-btn"
+            type="button"
+            class="tactile-btn cta-glow-cyan w-full py-4 px-6 rounded-2xl font-display font-extrabold text-base sm:text-lg text-slate-950 uppercase tracking-wide cursor-pointer"
+          >
+            DIVE IN — START MATCH
+          </button>
+        </div>
+
+        <!-- MODE-SPECIFIC PANEL: PASS & PLAY -->
+        <div id="setup-passplay-section" class="hidden space-y-4 pt-1 border-t border-sky-400/15">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="marine-subcard rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold text-sky-300 uppercase">Players</span>
+                <span id="pp-count-badge" class="font-mono text-xs font-extrabold text-white">3</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1">
+                <button type="button" data-pp-count="2" class="pp-count-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">2</button>
+                <button type="button" data-pp-count="3" class="pp-count-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">3</button>
+                <button type="button" data-pp-count="4" class="pp-count-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">4</button>
+                <button type="button" data-pp-count="5" class="pp-count-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">5</button>
+                <button type="button" data-pp-count="6" class="pp-count-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">6</button>
+              </div>
+            </div>
+
+            <div class="marine-subcard rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold text-sky-300 uppercase">Turn Timer</span>
+                <span id="pp-timer-badge" class="font-mono text-xs font-extrabold text-amber-300">12s</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" data-pp-timer="10" class="pp-timer-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">10s</button>
+                <button type="button" data-pp-timer="12" class="pp-timer-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">12s</button>
+                <button type="button" data-pp-timer="15" class="pp-timer-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">15s</button>
+                <button type="button" data-pp-timer="20" class="pp-timer-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">20s</button>
+              </div>
+            </div>
+
+            <div class="marine-subcard rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold text-sky-300 uppercase">Hearts</span>
+                <span id="pp-hearts-badge" class="font-mono text-xs font-extrabold text-rose-400">3 ❤️</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" data-pp-hearts="2" class="pp-hearts-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">2❤️</button>
+                <button type="button" data-pp-hearts="3" class="pp-hearts-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">3❤️</button>
+                <button type="button" data-pp-hearts="4" class="pp-hearts-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">4❤️</button>
+                <button type="button" data-pp-hearts="5" class="pp-hearts-pill tactile-btn py-1.5 rounded-full font-mono text-xs font-bold cursor-pointer">5❤️</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="pp-names-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Dynamic local player inputs -->
+          </div>
+
+          <button
+            id="start-passplay-btn"
+            type="button"
+            class="tactile-btn cta-glow-cyan w-full py-4 px-6 rounded-2xl font-display font-extrabold text-base sm:text-lg text-slate-950 uppercase tracking-wide cursor-pointer"
+          >
+            DIVE IN — PASS &amp; PLAY
+          </button>
+        </div>
+
+        <!-- MODE-SPECIFIC PANEL: ONLINE ROOM (BROADCASTCHANNEL + LOCALSTORAGE MULTI-TAB SYNC) -->
+        <div id="setup-online-section" class="hidden space-y-4 pt-1 border-t border-sky-400/15">
+          <!-- Unjoined Create / Join Cards -->
+          <div id="online-entry-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="marine-subcard rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div class="space-y-1">
+                <div class="font-mono text-xs font-extrabold text-amber-300 uppercase">Create Private Room</div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Generate a 4-letter Room Code to play across browser tabs or windows on this device.
+                </p>
+              </div>
+              <button
+                id="create-room-btn"
+                type="button"
+                class="tactile-btn cta-glow-cyan w-full py-3 px-4 rounded-xl font-display font-extrabold text-xs sm:text-sm text-slate-950 uppercase tracking-wider cursor-pointer"
+              >
+                + Create Room Code
+              </button>
+            </div>
+
+            <div class="marine-subcard rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div class="space-y-1">
+                <div class="font-mono text-xs font-extrabold text-sky-300 uppercase">Join Room Code</div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Enter a 4-letter Room Code hosted in another tab to join the seabed table.
+                </p>
+              </div>
+              <form id="join-room-form" class="flex items-center gap-2">
+                <input
+                  id="join-code-input"
+                  type="text"
+                  maxlength="4"
+                  placeholder="KRL4"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-sky-400/25 focus:border-sky-400 font-mono text-base font-extrabold uppercase tracking-[0.22em] text-center text-white placeholder-slate-600 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  class="tactile-btn cta-glow-emerald py-2.5 px-4 rounded-xl font-display font-extrabold text-xs sm:text-sm text-slate-950 uppercase shrink-0 cursor-pointer"
+                >
+                  Join
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div id="online-status-msg" class="hidden px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 font-mono text-xs font-semibold text-rose-300"></div>
+
+          <!-- Active Room Staging Area -->
+          <div id="online-staging-panel" class="hidden space-y-3">
+            <div class="marine-subcard rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div>
+                  <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-300">Room Code</div>
+                  <div id="active-room-code-display" class="font-mono text-3xl font-extrabold tracking-[0.2em] text-amber-300">KRL4</div>
+                </div>
+                <button
+                  id="copy-code-btn"
+                  type="button"
+                  class="tactile-btn px-3.5 py-2 rounded-full bg-sky-400/15 hover:bg-sky-400/25 border border-sky-300/35 font-mono text-xs font-bold text-sky-200 cursor-pointer"
+                >
+                  Copy Code
+                </button>
+              </div>
+
+              <button
+                id="leave-room-btn"
+                type="button"
+                class="tactile-btn px-3.5 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 font-mono text-xs font-bold text-rose-300 cursor-pointer"
+              >
+                Leave Room
+              </button>
+            </div>
+
+            <div class="marine-subcard rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold text-sky-300 uppercase">Connected Players</span>
+                <span id="room-bot-fill-badge" class="font-mono text-[11px] text-slate-400">Auto-fills to 4 with bots</span>
+              </div>
+              <div id="online-roster-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- Synced roster -->
+              </div>
+            </div>
+
+            <button
+              id="start-online-btn"
+              type="button"
+              class="tactile-btn cta-glow-emerald w-full py-4 px-6 rounded-2xl font-display font-extrabold text-base text-slate-950 uppercase tracking-wide cursor-pointer"
+            >
+              DIVE IN — START ROOM MATCH
+            </button>
+            <div id="guest-waiting-banner" class="hidden text-center py-3 rounded-2xl marine-subcard font-mono text-xs font-bold text-amber-300">
+              Waiting for room host to start the match...
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: DEEP-SEA ARENA (REFERENCE SCREENSHOT LAYOUT + GLASS GUI)  -->
+    <!-- =================================================================== -->
+    <main id="arena-view" class="hidden flex-grow max-w-4xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col justify-between gap-2.5">
+
+      <!-- TOP CORNER ICON BUTTONS + CATEGORY PROMPT BANNER (MATCHING SCREENSHOT) -->
+      <header class="space-y-2.5">
+        <!-- 4 Rounded Frosted-Glass Corner Icon Buttons -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <!-- Menu / Rules Button -->
+            <button
+              id="arena-menu-btn"
+              type="button"
+              class="tactile-btn w-11 h-11 rounded-2xl marine-glass flex items-center justify-center text-sky-200 hover:text-white cursor-pointer"
+              title="Rules & Standings"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </svg>
+            </button>
+
+            <!-- Leave Match Button -->
+            <button
+              id="arena-leave-btn"
+              type="button"
+              class="tactile-btn w-11 h-11 rounded-2xl marine-glass flex items-center justify-center text-rose-300 hover:text-rose-200 cursor-pointer"
+              title="Leave Match to Lobby"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Center Live Status Pill -->
+          <div id="arena-status-pill" class="px-3.5 py-1.5 rounded-full marine-glass font-mono text-[11px] sm:text-xs font-bold text-sky-200 flex items-center gap-2 truncate max-w-[55vw]">
+            <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0"></span>
+            <span id="arena-turn-status" class="truncate">lucas's turn</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Sound Toggle Button -->
+            <button
+              id="arena-sfx-btn"
+              type="button"
+              class="tactile-btn w-11 h-11 rounded-2xl marine-glass flex items-center justify-center text-sky-200 hover:text-white cursor-pointer"
+              title="Toggle Audio"
+            >
+              <svg id="arena-sfx-svg-on" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <svg id="arena-sfx-svg-off" class="hidden w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            </button>
+
+            <!-- Chat Drawer Toggle Button with Unread Pill Badge -->
+            <button
+              id="arena-chat-btn"
+              type="button"
+              class="tactile-btn relative w-11 h-11 rounded-2xl marine-glass flex items-center justify-center text-sky-200 hover:text-white cursor-pointer"
+              title="Arena Feed & Chat"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              <span
+                id="chat-unread-badge"
+                class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white font-mono text-[10px] font-extrabold flex items-center justify-center shadow-md"
+              >
+                1
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Frosted-Glass CATEGORY Prompt Card (Styled after screenshot) -->
+        <div class="marine-glass rounded-3xl px-5 py-4 sm:px-7 sm:py-5 relative overflow-hidden">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="category-number-label" class="font-mono text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.18em] text-rose-400">
+              CATEGORY 1
+            </span>
+            <span id="turn-countdown-pill" class="px-2.5 py-0.5 rounded-full bg-slate-950/70 border border-sky-400/25 font-mono text-xs font-extrabold text-sky-300 tabular-nums">
+              12.0s
+            </span>
+          </div>
+
+          <h2 id="category-prompt-headline" class="font-mono text-lg sm:text-2xl font-bold text-white leading-snug tracking-tight">
+            Name a city that has hosted the Summer or Winter Olympics
+          </h2>
+
+          <!-- Smooth Rounded Gradient Countdown Bar -->
+          <div class="mt-3.5 w-full h-2 rounded-full bg-slate-950/80 overflow-hidden p-[1px]">
+            <div
+              id="prompt-timer-bar"
+              class="h-full rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 transition-none"
+              style="width: 100%;"
+            ></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================================================================= -->
+      <!-- CENTER SEABED OVAL RING + ROTATING SPIKY PUFFERFISH STAGE          -->
+      <!-- ================================================================= -->
+      <section
+        id="seabed-oval-stage"
+        class="relative flex-grow w-full min-h-[360px] sm:min-h-[430px] max-h-[540px] select-none my-auto"
+      >
+        <!-- Soft Underwater Spotlight Glow in Center -->
+        <div
+          class="absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 w-[78%] h-[68%] rounded-full pointer-events-none"
+          style="background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.16) 0%, rgba(14, 116, 144, 0.05) 55%, transparent 78%);"
+        ></div>
+
+        <!-- Layer 1: Stone & Coral Pedestal Ring + Glowing Neon Creatures + Floating Answer Speech Pills -->
+        <div id="pedestals-ring-layer" class="absolute inset-0">
+          <!-- Dynamically positioned around an organic perspective oval -->
+        </div>
+
+        <!-- Layer 2: Central Spiky Pufferfish ("PIP") That Rotates to Point Directly at the Active Player -->
+        <div
+          id="puffer-center-anchor"
+          class="absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center"
+        >
+          <!-- Oval Seabed Shadow Directly Under Pip -->
+          <div
+            id="pip-seabed-shadow"
+            class="absolute -bottom-3 w-28 sm:w-32 h-7 rounded-full bg-slate-950/55 blur-[2px] transition-transform duration-100"
+          ></div>
+
+          <!-- Inflation Scale Wrapper -->
+          <div id="pip-inflate-wrapper" class="transition-transform duration-100 ease-out">
+            <!-- Urgency Shake Wrapper -->
+            <div id="pip-shake-wrapper" class="animate-pip-calm">
+              <!-- Smooth Directional Rotation Wrapper (Points Straight at Active Player!) -->
+              <div
+                id="pip-aim-rotator"
+                style="transform: rotate(90deg); transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);"
+              >
+                <svg
+                  id="pip-creature-svg"
+                  class="w-28 h-28 sm:w-36 sm:h-36 overflow-visible drop-shadow-[0_12px_18px_rgba(2,10,20,0.65)]"
+                  viewBox="-90 -90 180 180"
+                  aria-label="Pip the Pufferfish"
+                >
+                  <defs>
+                    <radialGradient id="pipBodyGrad" cx="42%" cy="48%" r="58%">
+                      <stop id="pip-grad-top" offset="0%" stop-color="#FEF08A" />
+                      <stop id="pip-grad-mid" offset="55%" stop-color="#FACC15" />
+                      <stop id="pip-grad-edge" offset="100%" stop-color="#D97706" />
+                    </radialGradient>
+                    <radialGradient id="pipBellyGrad" cx="50%" cy="50%" r="55%">
+                      <stop offset="0%" stop-color="#FFFBEB" />
+                      <stop offset="100%" stop-color="#FEF3C7" />
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Tail Fin (Opposite the Nose; 0deg = Nose Points Right +X) -->
+                  <g id="pip-tail-fin">
+                    <path d="M-46,0 L-74,-20 Q-66,0 -74,20 Z" fill="#D97706" stroke="#78350F" stroke-width="2.2" stroke-linejoin="round" />
+                    <line x1="-48" y1="-4" x2="-69" y2="-13" stroke="#FEF08A" stroke-width="1.6" stroke-linecap="round" />
+                    <line x1="-48" y1="0" x2="-67" y2="0" stroke="#FEF08A" stroke-width="1.6" stroke-linecap="round" />
+                    <line x1="-48" y1="4" x2="-69" y2="13" stroke="#FEF08A" stroke-width="1.6" stroke-linecap="round" />
+                  </g>
+
+                  <!-- Side Pectoral Fins -->
+                  <path d="M-6,-44 Q-18,-66 4,-62 Q14,-54 6,-44 Z" fill="#F59E0B" stroke="#78350F" stroke-width="2" />
+                  <path d="M-6,44 Q-18,66 4,62 Q14,54 6,44 Z" fill="#F59E0B" stroke="#78350F" stroke-width="2" />
+
+                  <!-- Radial Spikes Around Body -->
+                  <g id="pip-spikes-ring" fill="#FEF9C3" stroke="#92400E" stroke-width="1.8" stroke-linejoin="round">
+                    <polygon points="0,-46 -5,-61 5,-61" />
+                    <polygon points="32,-32 39,-47 47,-39" />
+                    <polygon points="46,0 60,-5 60,5" />
+                    <polygon points="32,32 47,39 39,47" />
+                    <polygon points="0,46 5,61 -5,61" />
+                    <polygon points="-32,32 -39,47 -47,39" />
+                    <polygon points="-32,-32 -47,-39 -39,-47" />
+                    <!-- Inner Ring Spikes -->
+                    <polygon points="18,-36 22,-47 28,-42" />
+                    <polygon points="36,-18 47,-22 42,-28" />
+                    <polygon points="36,18 42,28 47,22" />
+                    <polygon points="18,36 28,42 22,47" />
+                    <polygon points="-18,36 -22,47 -28,42" />
+                    <polygon points="-18,-36 -28,-42 -22,-47" />
+                  </g>
+
+                  <!-- Round Pufferfish Body -->
+                  <circle cx="0" cy="0" r="47" fill="url(#pipBodyGrad)" stroke="#78350F" stroke-width="2.5" />
+
+                  <!-- Cream Underbelly Hemisphere (Like Screenshot!) -->
+                  <path d="M-24,-39 A47,47 0 0,0 -24,39 Q8,18 8,0 Q8,-18 -24,-39 Z" fill="url(#pipBellyGrad)" opacity="0.92" />
+
+                  <!-- Subtle Belly Grid Texture Lines -->
+                  <path d="M-34,-20 Q-16,0 -34,20" fill="none" stroke="#FDE68A" stroke-width="1.4" />
+                  <path d="M-22,-32 Q-2,0 -22,32" fill="none" stroke="#FDE68A" stroke-width="1.4" />
+
+                  <!-- Dorsal Spots -->
+                  <circle cx="8" cy="-24" r="4.2" fill="#B45309" opacity="0.55" />
+                  <circle cx="22" cy="-16" r="3.4" fill="#B45309" opacity="0.55" />
+                  <circle cx="10" cy="24" r="4.2" fill="#B45309" opacity="0.55" />
+                  <circle cx="22" cy="16" r="3.4" fill="#B45309" opacity="0.55" />
+
+                  <!-- Directional Eyes (Looking Forward Along +X Aim Vector) -->
+                  <g>
+                    <circle cx="26" cy="-15" r="9.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2" />
+                    <circle cx="26" cy="15" r="9.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2" />
+                    <circle cx="30" cy="-15" r="4.4" fill="#0F172A" />
+                    <circle cx="30" cy="15" r="4.4" fill="#0F172A" />
+                    <circle cx="31.5" cy="-16.5" r="1.5" fill="#FFFFFF" />
+                    <circle cx="31.5" cy="13.5" r="1.5" fill="#FFFFFF" />
+                  </g>
+
+                  <!-- Directional Pout Lips Pointing Directly at Active Player -->
+                  <ellipse cx="45" cy="0" rx="7" ry="9.5" fill="#FB7185" stroke="#881337" stroke-width="2.2" />
+                  <ellipse cx="46" cy="0" rx="3.2" ry="5" fill="#4C0519" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- POP! Explosion Starburst Overlay on Timeout -->
+          <div id="pip-pop-burst" class="hidden absolute inset-0 flex flex-col items-center justify-center z-30 pointer-events-none">
+            <svg class="w-44 h-32 drop-shadow-[0_10px_25px_rgba(244,63,94,0.85)]" viewBox="0 0 200 130" fill="none">
+              <polygon
+                points="100,4 122,30 165,14 156,50 196,65 156,80 165,116 122,100 100,126 78,100 35,116 44,80 4,65 44,50 35,14 78,30"
+                fill="#F43F5E"
+                stroke="#FEF08A"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+              <text x="100" y="76" text-anchor="middle" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="34" letter-spacing="2">
+                POP!
+              </text>
+            </svg>
+            <div
+              id="pop-victim-pill"
+              class="px-4 py-1.5 rounded-full bg-slate-950/95 border border-rose-400 font-mono text-xs font-extrabold text-amber-300 shadow-xl whitespace-nowrap"
+            >
+              lucas lost 1 ❤️!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- BOTTOM FLOATING PILL INPUT DOCK                                   -->
+      <!-- ================================================================= -->
+      <footer class="pb-1">
+        <div class="marine-glass rounded-full p-1.5 sm:p-2 shadow-2xl">
+          <form id="arena-answer-form" class="flex items-center gap-2" autocomplete="off">
+            <div id="input-shake-container" class="flex-grow relative flex items-center">
+              <input
+                id="arena-answer-input"
+                type="text"
+                placeholder="Type your answer..."
+                class="w-full pl-5 pr-4 py-3 rounded-full bg-slate-950/75 border border-sky-400/25 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 text-sm sm:text-base font-semibold text-white placeholder-slate-400 focus:outline-none disabled:opacity-55 transition-all"
+              />
+            </div>
+
+            <button
+              id="arena-send-btn"
+              type="submit"
+              class="tactile-btn cta-glow-cyan px-6 sm:px-8 py-3 rounded-full font-display font-extrabold text-sm sm:text-base text-slate-950 uppercase tracking-wide shrink-0 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+            >
+              Send
+            </button>
+          </form>
+        </div>
+
+        <!-- Subtle Bottom Feedback Caption -->
+        <div class="mt-1.5 px-4 flex items-center justify-between font-mono text-[11px]">
+          <span id="dock-status-left" class="font-bold text-sky-300 truncate">Your turn — Pip is pointing at you!</span>
+          <span id="dock-status-right" class="text-slate-400 hidden sm:inline">Fixed hearts · No regen</span>
+        </div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER CHAT & LIVE FEED DRAWER                                    -->
+  <!-- ===================================================================== -->
+  <div id="chat-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs flex justify-end">
+    <div class="marine-glass w-full max-w-sm h-full rounded-l-3xl p-5 flex flex-col justify-between gap-4 border-l border-sky-300/25">
+      <div class="flex items-center justify-between pb-3 border-b border-sky-400/15">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+          <h3 class="font-display font-extrabold text-base text-white">Arena Feed &amp; Chat</h3>
+        </div>
+        <button
+          id="close-chat-btn"
+          type="button"
+          class="tactile-btn w-9 h-9 rounded-full marine-subcard flex items-center justify-center text-slate-300 hover:text-white cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="chat-messages-list" class="flex-grow overflow-y-auto space-y-2 pr-1 text-xs">
+        <!-- Populated dynamically -->
+      </div>
+
+      <form id="chat-send-form" class="flex items-center gap-2 pt-2 border-t border-sky-400/15">
+        <input
+          id="chat-text-input"
+          type="text"
+          maxlength="80"
+          placeholder="Say something to the table..."
+          class="w-full px-4 py-2.5 rounded-full bg-slate-950/80 border border-sky-400/25 focus:border-sky-400 text-xs text-white placeholder-slate-500 focus:outline-none"
+        />
+        <button
+          type="submit"
+          class="tactile-btn px-4 py-2.5 rounded-full bg-sky-400 text-slate-950 font-display font-bold text-xs uppercase cursor-pointer"
+        >
+          Post
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HOW TO PLAY / RULES MODAL                                             -->
+  <!-- ===================================================================== -->
+  <div id="howto-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="marine-glass max-w-md w-full rounded-3xl p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-xl text-white">How to Play Puffer Party</h3>
+        <button id="close-howto-x" type="button" class="tactile-btn w-9 h-9 rounded-full marine-subcard text-slate-300 hover:text-white cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <div class="marine-subcard rounded-2xl p-3.5">
+          <div class="font-bold text-amber-300 mb-0.5">1. Follow the Pufferfish</div>
+          <p class="text-slate-300 text-xs">Pip rotates in the center of the seabed ring to point straight at the active player. Each player gets their own individual countdown timer (<span class="font-mono text-sky-300">10s–20s</span>).</p>
+        </div>
+
+        <div class="marine-subcard rounded-2xl p-3.5">
+          <div class="font-bold text-rose-400 mb-0.5">2. Fixed Hearts (No Regeneration)</div>
+          <p class="text-slate-300 text-xs">Everyone enters with <span class="font-mono text-rose-300">2–5 ❤️</span>. If your timer hits <span class="font-mono text-rose-300">0.0s</span>, Pip explodes and you lose <span class="font-mono text-rose-300">1 ❤️</span>. At <span class="font-mono text-rose-300">0 ❤️</span>, you're out!</p>
+        </div>
+
+        <div class="marine-subcard rounded-2xl p-3.5">
+          <div class="font-bold text-emerald-300 mb-0.5">3. Rare Answers &amp; Last Survivor</div>
+          <p class="text-slate-300 text-xs">No duplicate answers allowed in the same chain. Rarer deep-cut picks earn bonus points for the Victory Podium. Outlast everyone to win!</p>
+        </div>
+      </div>
+
+      <button
+        id="close-howto-cta"
+        type="button"
+        class="tactile-btn cta-glow-cyan w-full py-3.5 rounded-2xl font-display font-extrabold text-sm text-slate-950 uppercase tracking-wide cursor-pointer"
+      >
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VICTORY PODIUM OVERLAY                                                -->
+  <!-- ===================================================================== -->
+  <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="marine-glass max-w-md w-full rounded-3xl p-6 space-y-5 border-amber-300/35">
+      <div class="text-center space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 font-mono text-xs font-extrabold text-amber-300">
+          👑 LAST ONE FLOATING
+        </span>
+        <div id="podium-winner-token" class="flex justify-center pt-1"></div>
+        <h3 id="podium-winner-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white">
+          lucas wins!
+        </h3>
+        <p id="podium-winner-subtitle" class="font-mono text-xs text-sky-300">
+          1,450 PTS · 2 ❤️ SURVIVED
+        </p>
+      </div>
+
+      <!-- Standings Pills -->
+      <div id="podium-standings-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button
+          id="podium-lobby-btn"
+          type="button"
+          class="tactile-btn py-3.5 px-4 rounded-2xl marine-subcard hover:border-sky-400/40 font-display font-bold text-xs sm:text-sm text-slate-200 uppercase cursor-pointer"
+        >
+          Lobby
+        </button>
+        <button
+          id="podium-rematch-btn"
+          type="button"
+          class="tactile-btn cta-glow-emerald py-3.5 px-4 rounded-2xl font-display font-extrabold text-xs sm:text-sm text-slate-950 uppercase cursor-pointer"
+        >
+          Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION ENGINE & SEABED CAUSTICS SCRIPT                           -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. ANIMATED SEABED CAUSTICS & RISING BUBBLES BACKGROUND CANVAS
+    // =========================================================================
+    (function initSeabedCanvas() {
+      const canvas = document.getElementById('seabed-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0;
+
+      const bubbles = Array.from({ length: 28 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.5 + Math.random() * 3.5,
+        speed: 0.00025 + Math.random() * 0.00055,
+        drift: Math.random() * Math.PI * 2
+      }));
+
+      const causticNodes = Array.from({ length: 14 }, (_, i) => ({
+        bx: (i % 4) * 0.3 + 0.1,
+        by: Math.floor(i / 4) * 0.28 + 0.1,
+        phase: Math.random() * Math.PI * 2,
+        rx: 120 + Math.random() * 140,
+        ry: 70 + Math.random() * 90
+      }));
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function draw(ts) {
+        const t = ts * 0.001;
+        ctx.clearRect(0, 0, width, height);
+
+        // Soft underwater caustic light ripples
+        for (const node of causticNodes) {
+          const cx = (node.bx + Math.sin(t * 0.35 + node.phase) * 0.06) * width;
+          const cy = (node.by + Math.cos(t * 0.28 + node.phase) * 0.05) * height;
+          const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, node.rx);
+          grad.addColorStop(0, 'rgba(56, 189, 248, 0.065)');
+          grad.addColorStop(0.6, 'rgba(14, 165, 233, 0.025)');
+          grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, node.rx, node.ry, Math.sin(t * 0.2 + node.phase) * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle rising plankton bubbles
+        for (const b of bubbles) {
+          b.y -= b.speed * 16;
+          if (b.y < -0.04) {
+            b.y = 1.04;
+            b.x = Math.random();
+          }
+          const px = b.x * width + Math.sin(t * 1.4 + b.drift) * 10;
+          const py = b.y * height;
+
+          ctx.beginPath();
+          ctx.arc(px, py, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.14)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.24)';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      requestAnimationFrame(draw);
+    })();
+
+    // =========================================================================
+    // 2. WEB AUDIO SYNTHESIZED MARINE SFX
+    // =========================================================================
+    class MarineSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      unlock() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      tone({ freq = 440, endFreq = null, type = 'sine', dur = 0.12, gain = 0.12, delay = 0 }) {
+        const ctx = this.unlock();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(gain, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      }
+
+      playPass(tier) {
+        // Bubbly pass chime + puffer swivel whoosh
+        this.tone({ freq: 392, endFreq: 660, type: 'sine', dur: 0.13, gain: 0.14, delay: 0 });
+        if (tier === 'krillion' || tier === 'deep_cut') {
+          this.tone({ freq: 587.33, type: 'triangle', dur: 0.14, gain: 0.12, delay: 0.06 });
+          this.tone({ freq: 880, type: 'triangle', dur: 0.22, gain: 0.14, delay: 0.13 });
+        }
+      }
+
+      playReject() {
+        this.tone({ freq: 185, endFreq: 120, type: 'triangle', dur: 0.16, gain: 0.14 });
+      }
+
+      playTick(urgent = false) {
+        this.tone({
+          freq: urgent ? 820 : 520,
+          endFreq: urgent ? 600 : 410,
+          type: 'sine',
+          dur: 0.055,
+          gain: urgent ? 0.09 : 0.05
+        });
+      }
+
+      playPop() {
+        const ctx = this.unlock();
+        if (!ctx) return;
+        this.tone({ freq: 165, endFreq: 26, type: 'sawtooth', dur: 0.45, gain: 0.24 });
+        const len = Math.floor(ctx.sampleRate * 0.34);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.08));
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1200, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.34);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.28, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(ctx.destination);
+        src.start();
+      }
+
+      playVictory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.tone({ freq: f, type: 'triangle', dur: 0.22, gain: 0.13, delay: i * 0.1 });
+        });
+      }
+    }
+
+    const sfx = new MarineSoundEngine();
+
+    // =========================================================================
+    // 3. BIOLUMINESCENT NEON SHRIMP/FISH TOKENS & STONE PEDESTAL RENDERERS
+    // =========================================================================
+    const MARINE_TOKENS = [
+      {
+        id: 'krill',
+        name: 'NEON KRILL',
+        glow: '#FB7185',
+        fill: '#F43F5E',
+        stroke: '#FDA4AF',
+        render: (size = 38) => `
+          <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" style="filter: drop-shadow(0 0 7px rgba(244,63,94,0.85));">
+            <path d="M12,31 C11,22 17,15 27,16 C33,17 37,20 38,24 C32,23 26,24 22,29 C18,32 14,33 12,31 Z" fill="#F43F5E" stroke="#FDA4AF" stroke-width="1.6"/>
+            <path d="M12,31 L6,27 L8,35 Z" fill="#FB7185"/>
+            <path d="M36,20 Q42,14 45,11" stroke="#FDA4AF" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M37,23 Q43,19 46,18" stroke="#FDA4AF" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="31" cy="19.5" r="1.8" fill="#FFFFFF"/>
+          </svg>`
+      },
+      {
+        id: 'fish',
+        name: 'CYAN TANG',
+        glow: '#38BDF8',
+        fill: '#0EA5E9',
+        stroke: '#BAE6FD',
+        render: (size = 38) => `
+          <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" style="filter: drop-shadow(0 0 7px rgba(56,189,248,0.85));">
+            <path d="M14,24 Q22,13 35,20 Q39,23 39,24 Q39,25 35,28 Q22,35 14,24 Z" fill="#0EA5E9" stroke="#BAE6FD" stroke-width="1.6"/>
+            <path d="M15,24 L7,17 L9,24 L7,31 Z" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.3"/>
+            <path d="M22,16 Q26,11 29,16" fill="#7DD3FC"/>
+            <circle cx="32" cy="22.5" r="1.8" fill="#FFFFFF"/>
+          </svg>`
+      },
+      {
+        id: 'jelly',
+        name: 'GLOW JELLY',
+        glow: '#C084FC',
+        fill: '#A855F7',
+        stroke: '#E9D5FF',
+        render: (size = 38) => `
+          <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" style="filter: drop-shadow(0 0 7px rgba(192,132,252,0.85));">
+            <path d="M13,23 C13,13 35,13 35,23 Z" fill="#A855F7" stroke="#E9D5FF" stroke-width="1.6"/>
+            <path d="M17,23 Q15,31 18,37" stroke="#E9D5FF" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M24,23 Q23,32 25,39" stroke="#E9D5FF" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M31,23 Q33,31 30,37" stroke="#E9D5FF" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="20" cy="19" r="1.5" fill="#FFFFFF"/>
+            <circle cx="28" cy="19" r="1.5" fill="#FFFFFF"/>
+          </svg>`
+      },
+      {
+        id: 'squid',
+        name: 'VOLT SQUID',
+        glow: '#2DD4BF',
+        fill: '#14B8A6',
+        stroke: '#99F6E4',
+        render: (size = 38) => `
+          <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" style="filter: drop-shadow(0 0 7px rgba(45,212,191,0.85));">
+            <path d="M24,8 L33,21 L15,21 Z" fill="#14B8A6" stroke="#99F6E4" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="17" y="20" width="14" height="9" rx="4" fill="#0D9488" stroke="#99F6E4" stroke-width="1.4"/>
+            <path d="M18,29 L16,38 M22,29 L22,39 M26,29 L26,39 M30,29 L32,38" stroke="#99F6E4" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="21" cy="24" r="1.5" fill="#FFFFFF"/>
+            <circle cx="27" cy="24" r="1.5" fill="#FFFFFF"/>
+          </svg>`
+      },
+      {
+        id: 'angler',
+        name: 'SOLAR ANGLER',
+        glow: '#FBBF24',
+        fill: '#F59E0B',
+        stroke: '#FDE68A',
+        render: (size = 38) => `
+          <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" style="filter: drop-shadow(0 0 7px rgba(251,191,36,0.85));">
+            <path d="M23,16 Q26,8 35,11" stroke="#FDE68A" stroke-width="1.6" fill="none"/>
+            <circle cx="36" cy="11" r="3" fill="#FEF08A"/>
+            <ellipse cx="23" cy="26" rx="12" ry="10" fill="#D97706" stroke="#FDE68A" stroke-width="1.6"/>
+            <path d="M11,26 L6,21 L7,31 Z" fill="#F59E0B"/>
+            <circle cx="28" cy="23" r="2" fill="#FFFFFF"/>
+          </svg>`
+      },
+      {
+        id: 'ray',
+        name: 'MANTA RAY',
+        glow: '#60A5FA',
+        fill: '#3B82F6',
+        stroke: '#BFDBFE',
+        render: (size = 38) => `
+          <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" style="filter: drop-shadow(0 0 7px rgba(96,165,250,0.85));">
+            <path d="M24,13 L41,24 L29,31 L24,41 L19,31 L7,24 Z" fill="#2563EB" stroke="#BFDBFE" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="20" cy="22" r="1.6" fill="#FFFFFF"/>
+            <circle cx="28" cy="22" r="1.6" fill="#FFFFFF"/>
+          </svg>`
+      }
+    ];
+
+    // Organic Stone & Coral Seabed Pedestal Styles (Inspired by the reference screenshot!)
+    const PEDESTAL_SVGS = [
+      // Style 0: Rounded Seabed Boulder
+      `
+        <ellipse cx="36" cy="29" rx="30" ry="9" fill="rgba(2,10,20,0.55)" />
+        <path d="M10,25 C10,14 22,10 36,10 C50,10 62,14 62,25 C62,30 50,32 36,32 C22,32 10,30 10,25 Z" fill="#16293a" stroke="#08131e" stroke-width="2"/>
+        <ellipse cx="36" cy="17" rx="20" ry="5.5" fill="#223c52" />
+      `,
+      // Style 1: Coral Cave Rock
+      `
+        <ellipse cx="36" cy="29" rx="30" ry="9" fill="rgba(2,10,20,0.55)" />
+        <path d="M11,26 C11,13 24,9 36,9 C48,9 61,13 61,26 C61,30 48,32 36,32 C24,32 11,30 11,26 Z" fill="#1b3144" stroke="#08131e" stroke-width="2"/>
+        <path d="M16,28 C16,21 23,21 23,28 Z" fill="#07121d" />
+        <ellipse cx="37" cy="15" rx="16" ry="4.5" fill="#284660" />
+      `,
+      // Style 2: Flat Reef Table Rock
+      `
+        <ellipse cx="36" cy="29" rx="29" ry="8.5" fill="rgba(2,10,20,0.55)" />
+        <path d="M18,20 L54,20 L48,30 L24,30 Z" fill="#112130" stroke="#08131e" stroke-width="2"/>
+        <ellipse cx="36" cy="18" rx="25" ry="7" fill="#20394f" stroke="#08131e" stroke-width="2"/>
+        <ellipse cx="36" cy="17" rx="19" ry="4.5" fill="#2c4c68" />
+      `,
+      // Style 3: Brain Coral Mound
+      `
+        <ellipse cx="36" cy="29" rx="30" ry="9" fill="rgba(2,10,20,0.55)" />
+        <path d="M11,26 C11,13 23,9 36,9 C49,9 61,13 61,26 C61,30 49,32 36,32 C23,32 11,30 11,26 Z" fill="#192e41" stroke="#08131e" stroke-width="2"/>
+        <path d="M20,19 Q26,14 32,19 T44,19 T52,21" fill="none" stroke="#38BDF8" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
+        <path d="M18,24 Q25,20 33,24 T49,24" fill="none" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round"/>
+      `
+    ];
+
+    const RARITY_TIERS = {
+      plankton:   { label: 'PLANKTON',          points: 100,  rank: 1 },
+      too_clever: { label: 'TOO CLEVER',        points: 200,  rank: 2 },
+      schooler:   { label: 'SCHOOLER',          points: 350,  rank: 3 },
+      rare:       { label: 'RARE',              points: 550,  rank: 4 },
+      deep_cut:   { label: 'DEEP CUT',          points: 800,  rank: 5 },
+      krillion:   { label: 'ONE IN A KRILLION', points: 1200, rank: 6 }
+    };
+
+    const BOT_POOL = [
+      { name: 'goons', tokenId: 'krill' },
+      { name: 'Luke', tokenId: 'krill' },
+      { name: 'will', tokenId: 'krill' },
+      { name: 'onice', tokenId: 'krill' },
+      { name: 'owl', tokenId: 'krill' },
+      { name: 'tim', tokenId: 'krill' },
+      { name: 'Noam Bro.', tokenId: 'krill' },
+      { name: 'Bhu', tokenId: 'jelly' },
+      { name: 'dummymem', tokenId: 'squid' }
+    ];
+
+    const SEA_HANDLES = [
+      'lucas', 'TideRunner', 'KrillKing', 'ReefDiver', 'SonarPulse',
+      'CoralGlow', 'Abyssal', 'MantaRay', 'Nautilus', 'Pelagic'
+    ];
+
+    // =========================================================================
+    // 4. 36 RICH CATEGORIES WITH TYPO / PLURAL / ARTICLE FORGIVENESS
+    // =========================================================================
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/^(the|a|an)\s+/i, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function singularStem(norm) {
+      if (norm.length > 4 && norm.endsWith('ies')) return norm.slice(0, -3) + 'y';
+      if (norm.length > 4 && norm.endsWith('es')) return norm.slice(0, -2);
+      if (norm.length > 3 && norm.endsWith('s') && !norm.endsWith('ss')) return norm.slice(0, -1);
+      return norm;
+    }
+
+    function levenshtein(a, b) {
+      if (a === b) return 0;
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const c = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + c);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function buildCategory(prompt, tiers, aliases = {}) {
+      const entries = [];
+      for (const tier of ['plankton', 'too_clever', 'schooler', 'rare', 'deep_cut', 'krillion']) {
+        for (const label of (tiers[tier] || [])) {
+          const norm = normalizeText(label);
+          entries.push({ canonical: label, norm, stem: singularStem(norm), tier });
+        }
+      }
+      const aliasMap = {};
+      for (const [k, v] of Object.entries(aliases)) {
+        aliasMap[normalizeText(k)] = normalizeText(v);
+      }
+      return { prompt, entries, aliasMap };
+    }
+
+    const CATEGORY_BANK = [
+      // Featured Category 1 from the screenshot!
+      buildCategory('Name a city that has hosted the Summer or Winter Olympics', {
+        plankton: ['Tokyo', 'Paris', 'London', 'Los Angeles', 'Beijing', 'Rio de Janeiro', 'Athens', 'Rome'],
+        too_clever: ['Barcelona', 'Sydney', 'Atlanta', 'Seoul', 'Moscow', 'Montreal', 'Munich', 'Berlin'],
+        schooler: ['Pyeongchang', 'Sochi', 'Vancouver', 'Salt Lake City', 'Turin', 'Nagano', 'Lillehammer', 'Calgary'],
+        rare: ['Sarajevo', 'Lake Placid', 'Innsbruck', 'Sapporo', 'Grenoble', 'Helsinki', 'Oslo', 'Stockholm'],
+        deep_cut: ['Albertville', 'Chamonix', 'St. Moritz', 'Garmisch-Partenkirchen', 'Cortina d\'Ampezzo', 'Squaw Valley', 'Antwerp', 'Amsterdam'],
+        krillion: ['St. Louis', 'Melbourne', 'Mexico City']
+      }, { 'la': 'losangeles', 'rio': 'riodejaneiro', 'pyeong chang': 'pyeongchang', 'salt lake': 'saltlakecity', 'st moritz': 'stmoritz' }),
+
+      buildCategory('Name a 5-letter country', {
+        plankton: ['Spain', 'Italy', 'Japan', 'China', 'India', 'Egypt', 'Chile'],
+        too_clever: ['Qatar', 'Yemen', 'Sudan', 'Kenya', 'Ghana', 'Nepal'],
+        schooler: ['Haiti', 'Syria', 'Libya', 'Niger', 'Malta', 'Samoa', 'Tonga'],
+        rare: ['Benin', 'Gabon', 'Nauru', 'Palau'],
+        deep_cut: ['Burma', 'Aruba'],
+        krillion: ['Macau', 'Wales']
+      }, { 'myanmar': 'burma' }),
+
+      buildCategory('Name a Pixar movie', {
+        plankton: ['Toy Story', 'Finding Nemo', 'Cars', 'Monsters, Inc.', 'The Incredibles', 'Inside Out', 'Up', 'Coco'],
+        too_clever: ['WALL-E', 'Ratatouille', 'Brave', 'Soul', 'Luca', 'Turning Red', 'Finding Dory', 'Toy Story 3'],
+        schooler: ['A Bug\'s Life', 'Toy Story 2', 'Toy Story 4', 'Monsters University', 'Onward', 'Elemental', 'Incredibles 2', 'Cars 2'],
+        rare: ['Cars 3', 'The Good Dinosaur', 'Lightyear', 'Inside Out 2', 'Bao', 'Piper', 'La Luna', 'For the Birds'],
+        deep_cut: ['Luxo Jr.', 'Tin Toy', 'Geri\'s Game', 'Knick Knack', 'Presto', 'Partly Cloudy', 'Day & Night', 'Lifted'],
+        krillion: ['One Man Band', 'Boundin\'', 'BURN-E', 'Lou']
+      }, { 'wall e': 'walle', 'monsters inc': 'monstersinc', 'incredibles': 'theincredibles' }),
+
+      buildCategory('Name a pizza topping', {
+        plankton: ['Pepperoni', 'Sausage', 'Mushrooms', 'Onions', 'Extra Cheese', 'Bacon', 'Ham', 'Pineapple'],
+        too_clever: ['Black Olives', 'Green Peppers', 'Jalapenos', 'Spinach', 'Chicken', 'Meatballs', 'Garlic', 'Tomatoes'],
+        schooler: ['Anchovies', 'Basil', 'Banana Peppers', 'Feta Cheese', 'Ricotta', 'Pesto', 'Artichokes', 'Sun-Dried Tomatoes'],
+        rare: ['Prosciutto', 'Arugula', 'Gorgonzola', 'Goat Cheese', 'Capers', 'Broccoli', 'Caramelized Onions'],
+        deep_cut: ['Soppressata', 'Calabrian Chili', 'Hot Honey', 'Burrata', 'Truffle Oil', 'Chorizo', 'Pancetta'],
+        krillion: ['Nduja', 'Bottarga', 'Mortadella', 'Guanciale', 'Stracciatella']
+      }, { 'olives': 'blackolives', 'peppers': 'greenpeppers', 'cheese': 'extracheese' }),
+
+      buildCategory('Name a style of hat', {
+        plankton: ['Baseball Cap', 'Beanie', 'Cowboy Hat', 'Top Hat', 'Sombrero', 'Fedora', 'Bucket Hat', 'Sun Hat'],
+        too_clever: ['Beret', 'Bowler Hat', 'Visor', 'Chef Hat', 'Hard Hat', 'Santa Hat', 'Snapback', 'Trucker Hat'],
+        schooler: ['Panama Hat', 'Boater Hat', 'Trilby', 'Flat Cap', 'Newsboy Cap', 'Fez', 'Turban', 'Ushanka'],
+        rare: ['Stetson', 'Porkpie Hat', 'Cloche', 'Pillbox Hat', 'Deerstalker', 'Tam o\' Shanter', 'Boonie Hat', 'Pith Helmet'],
+        deep_cut: ['Bycocket', 'Chaperon', 'Shako', 'Bicorne', 'Tricorne', 'Kepi', 'Balaclava'],
+        krillion: ['Fascinator', 'Akubra', 'Chullo', 'Busby', 'Mitre', 'Zucchetto']
+      }, { 'cap': 'baseballcap', 'bowler': 'bowlerhat' }),
+
+      buildCategory('Name a pasta shape', {
+        plankton: ['Spaghetti', 'Macaroni', 'Penne', 'Fettuccine', 'Lasagna', 'Ravioli', 'Linguine', 'Rigatoni'],
+        too_clever: ['Fusilli', 'Tortellini', 'Farfalle', 'Gnocchi', 'Orzo', 'Rotini', 'Angel Hair', 'Ziti'],
+        schooler: ['Tagliatelle', 'Cannelloni', 'Manicotti', 'Pappardelle', 'Orecchiette', 'Bucatini', 'Cavatappi', 'Ditalini'],
+        rare: ['Conchiglie', 'Gemelli', 'Campanelle', 'Capellini', 'Paccheri', 'Radiatori', 'Trofie'],
+        deep_cut: ['Strozzapreti', 'Mafaldine', 'Casoncelli', 'Bigoli', 'Pici', 'Malloreddus', 'Casarecce'],
+        krillion: ['Culurgiones', 'Corzetti', 'Testaroli', 'Garganelli', 'Agnolotti', 'Cappelletti']
+      }, { 'bowtie': 'farfalle', 'bow tie': 'farfalle', 'shells': 'conchiglie' }),
+
+      buildCategory('Name a musical instrument', {
+        plankton: ['Guitar', 'Piano', 'Drums', 'Violin', 'Flute', 'Trumpet', 'Saxophone', 'Cello'],
+        too_clever: ['Clarinet', 'Trombone', 'Harp', 'Ukulele', 'Banjo', 'Bass Guitar', 'Tambourine', 'Xylophone'],
+        schooler: ['Viola', 'Oboe', 'Bassoon', 'French Horn', 'Tuba', 'Accordion', 'Harmonica', 'Marimba'],
+        rare: ['Mandolin', 'Harpsichord', 'Sitar', 'Bagpipes', 'Bongos', 'Timpani', 'Glockenspiel', 'Piccolo'],
+        deep_cut: ['Ocarina', 'Theremin', 'Kalimba', 'Dulcimer', 'Balalaika', 'Hurdy-Gurdy', 'Koto', 'Erhu'],
+        krillion: ['Theorbo', 'Nyckelharpa', 'Ondes Martenot', 'Chapman Stick', 'Didgeridoo']
+      }),
+
+      buildCategory('Name a US state', {
+        plankton: ['California', 'Texas', 'Florida', 'New York', 'Illinois', 'Pennsylvania', 'Ohio', 'Georgia', 'Michigan'],
+        too_clever: ['North Carolina', 'New Jersey', 'Virginia', 'Washington', 'Arizona', 'Massachusetts', 'Tennessee', 'Indiana', 'Colorado'],
+        schooler: ['Maryland', 'Minnesota', 'Wisconsin', 'Missouri', 'Alabama', 'South Carolina', 'Louisiana', 'Kentucky', 'Oregon'],
+        rare: ['Oklahoma', 'Connecticut', 'Utah', 'Iowa', 'Nevada', 'Arkansas', 'Mississippi', 'Kansas', 'New Mexico'],
+        deep_cut: ['Nebraska', 'Idaho', 'West Virginia', 'Hawaii', 'New Hampshire', 'Maine', 'Rhode Island', 'Montana'],
+        krillion: ['Delaware', 'South Dakota', 'North Dakota', 'Alaska', 'Vermont', 'Wyoming']
+      }),
+
+      buildCategory('Name an ocean animal', {
+        plankton: ['Shark', 'Dolphin', 'Whale', 'Octopus', 'Jellyfish', 'Sea Turtle', 'Crab', 'Lobster'],
+        too_clever: ['Starfish', 'Seahorse', 'Stingray', 'Squid', 'Seal', 'Walrus', 'Killer Whale', 'Clownfish'],
+        schooler: ['Manatee', 'Narwhal', 'Manta Ray', 'Swordfish', 'Barracuda', 'Moray Eel', 'Sea Urchin', 'Hermit Crab'],
+        rare: ['Anglerfish', 'Beluga Whale', 'Sea Otter', 'Nautilus', 'Cuttlefish', 'Giant Squid', 'Pufferfish', 'Lionfish'],
+        deep_cut: ['Mantis Shrimp', 'Coelacanth', 'Vampire Squid', 'Sunfish', 'Blobfish', 'Dugong', 'Krill'],
+        krillion: ['Siphonophore', 'Dumbo Octopus', 'Barreleye Fish', 'Yeti Crab', 'Frilled Shark', 'Bobbit Worm']
+      }, { 'orca': 'killerwhale', 'turtle': 'seaturtle' }),
+
+      buildCategory('Name a dog breed', {
+        plankton: ['Golden Retriever', 'Labrador', 'German Shepherd', 'Poodle', 'Bulldog', 'Beagle', 'Chihuahua', 'Pug'],
+        too_clever: ['Husky', 'Dachshund', 'Rottweiler', 'Corgi', 'Border Collie', 'Boxer', 'Doberman', 'Shih Tzu'],
+        schooler: ['Dalmatian', 'Great Dane', 'Pomeranian', 'Australian Shepherd', 'Cocker Spaniel', 'Shiba Inu', 'French Bulldog', 'Yorkshire Terrier'],
+        rare: ['Bernese Mountain Dog', 'Akita', 'Basset Hound', 'Saint Bernard', 'Maltese', 'Boston Terrier', 'Greyhound'],
+        deep_cut: ['Samoyed', 'Weimaraner', 'Vizsla', 'Whippet', 'Newfoundland', 'Papillon', 'Chow Chow'],
+        krillion: ['Xoloitzcuintli', 'Basenji', 'Azawakh', 'Borzoi', 'Komondor', 'Saluki']
+      }, { 'lab': 'labrador', 'golden': 'goldenretriever', 'frenchie': 'frenchbulldog' }),
+
+      buildCategory('Name a board game', {
+        plankton: ['Monopoly', 'Chess', 'Checkers', 'Scrabble', 'Clue', 'Life', 'Risk', 'Catan'],
+        too_clever: ['Battleship', 'Connect Four', 'Sorry!', 'Trouble', 'Candy Land', 'Operation', 'Pictionary', 'Yahtzee'],
+        schooler: ['Chutes and Ladders', 'Trivial Pursuit', 'Backgammon', 'Othello', 'Stratego', 'Ticket to Ride', 'Pandemic', 'Carcassonne'],
+        rare: ['Go', 'Mancala', 'Parcheesi', 'Mastermind', 'Boggle', 'Cranium', 'Codenames', 'Azul'],
+        deep_cut: ['Splendor', '7 Wonders', 'Dominion', 'Terraforming Mars', 'Gloomhaven', 'Scythe', 'Root'],
+        krillion: ['Twilight Imperium', 'Hnefatafl', 'Senet', 'Shogi', 'Diplomacy', 'Agricola']
+      }, { 'settlers of catan': 'catan', 'connect 4': 'connectfour' }),
+
+      buildCategory('Name a chemical element', {
+        plankton: ['Oxygen', 'Gold', 'Silver', 'Iron', 'Helium', 'Hydrogen', 'Carbon', 'Neon'],
+        too_clever: ['Uranium', 'Plutonium', 'Copper', 'Zinc', 'Mercury', 'Lead', 'Nitrogen', 'Sodium'],
+        schooler: ['Potassium', 'Calcium', 'Chlorine', 'Titanium', 'Aluminum', 'Nickel', 'Argon', 'Lithium'],
+        rare: ['Magnesium', 'Xenon', 'Krypton', 'Radon', 'Cobalt', 'Tungsten', 'Platinum', 'Tin'],
+        deep_cut: ['Bismuth', 'Molybdenum', 'Vanadium', 'Antimony', 'Gallium', 'Zirconium', 'Cesium'],
+        krillion: ['Oganesson', 'Tennessine', 'Ytterbium', 'Technetium', 'Rhenium', 'Promethium']
+      }),
+
+      buildCategory('Name a Marvel character', {
+        plankton: ['Spider-Man', 'Iron Man', 'Captain America', 'Thor', 'Hulk', 'Black Widow', 'Thanos', 'Loki'],
+        too_clever: ['Black Panther', 'Doctor Strange', 'Wolverine', 'Deadpool', 'Ant-Man', 'Scarlet Witch', 'Hawkeye', 'Venom'],
+        schooler: ['Captain Marvel', 'Star-Lord', 'Groot', 'Rocket Raccoon', 'Vision', 'Daredevil', 'Magneto', 'Professor X'],
+        rare: ['Moon Knight', 'Shang-Chi', 'Blade', 'Ghost Rider', 'Silver Surfer', 'Storm', 'Cyclops', 'Jean Grey'],
+        deep_cut: ['She-Hulk', 'Ms. Marvel', 'Luke Cage', 'Iron Fist', 'Jessica Jones', 'Gambit', 'Nightcrawler', 'Taskmaster'],
+        krillion: ['Squirrel Girl', 'Howard the Duck', 'Beta Ray Bill', 'Nova', 'Sentry', 'Man-Thing']
+      }),
+
+      buildCategory('Name a video game franchise', {
+        plankton: ['Mario', 'Pokemon', 'Minecraft', 'Call of Duty', 'Grand Theft Auto', 'Fortnite', 'Zelda', 'Sonic'],
+        too_clever: ['Halo', 'FIFA', 'Final Fantasy', 'Resident Evil', 'Street Fighter', 'Mortal Kombat', 'Assassin\'s Creed', 'The Sims'],
+        schooler: ['God of War', 'Fallout', 'The Elder Scrolls', 'Red Dead Redemption', 'Portal', 'Half-Life', 'Overwatch', 'Borderlands'],
+        rare: ['Mass Effect', 'BioShock', 'Dark Souls', 'Persona', 'Metal Gear', 'Tomb Raider', 'Uncharted', 'Kingdom Hearts'],
+        deep_cut: ['Metroid', 'Castlevania', 'Fire Emblem', 'Monster Hunter', 'Splatoon', 'Yakuza', 'Silent Hill'],
+        krillion: ['Suikoden', 'EarthBound', 'Shenmue', 'Klonoa', 'WipEout', 'System Shock']
+      }, { 'gta': 'grandtheftauto', 'cod': 'callofduty' }),
+
+      buildCategory('Name a car brand', {
+        plankton: ['Toyota', 'Ford', 'Honda', 'Chevrolet', 'BMW', 'Mercedes-Benz', 'Tesla', 'Nissan'],
+        too_clever: ['Volkswagen', 'Audi', 'Porsche', 'Ferrari', 'Lamborghini', 'Jeep', 'Hyundai', 'Kia'],
+        schooler: ['Subaru', 'Mazda', 'Lexus', 'Volvo', 'Dodge', 'Cadillac', 'Acura', 'Buick'],
+        rare: ['Infiniti', 'Mitsubishi', 'Chrysler', 'Jaguar', 'Land Rover', 'Maserati', 'Lincoln', 'GMC'],
+        deep_cut: ['Alfa Romeo', 'Aston Martin', 'Bentley', 'Bugatti', 'McLaren', 'Rolls-Royce', 'Genesis', 'Lotus'],
+        krillion: ['Koenigsegg', 'Pagani', 'Rivian', 'Lucid', 'Polestar', 'Rimac', 'DeLorean']
+      }, { 'chevy': 'chevrolet', 'vw': 'volkswagen', 'lambo': 'lamborghini' }),
+
+      buildCategory('Name a breakfast food', {
+        plankton: ['Pancakes', 'Waffles', 'Eggs', 'Bacon', 'Cereal', 'Toast', 'Oatmeal', 'Bagel'],
+        too_clever: ['French Toast', 'Sausage', 'Hash Browns', 'Omelette', 'Croissant', 'Muffin', 'Yogurt', 'Granola'],
+        schooler: ['Scrambled Eggs', 'Eggs Benedict', 'Biscuits and Gravy', 'Breakfast Burrito', 'Crepes', 'English Muffin', 'Cinnamon Roll', 'Donut'],
+        rare: ['Frittata', 'Quiche', 'Avocado Toast', 'Grits', 'Corned Beef Hash', 'Home Fries', 'Poached Eggs', 'Lox'],
+        deep_cut: ['Shakshuka', 'Huevos Rancheros', 'Chilaquiles', 'Dutch Baby', 'Brioche', 'Kolache', 'Scone'],
+        krillion: ['Kouign-Amann', 'Congee', 'Menemen', 'Tamagoyaki', 'Khachapuri', 'Kaya Toast']
+      }),
+
+      buildCategory('Name a fruit with a pit', {
+        plankton: ['Peach', 'Cherry', 'Plum', 'Avocado', 'Mango', 'Olive', 'Apricot', 'Nectarine'],
+        too_clever: ['Date', 'Lychee', 'Coconut', 'Prune', 'Rainier Cherry', 'Black Cherry'],
+        schooler: ['Rambutan', 'Longan', 'Loquat', 'Damson', 'Mirabelle', 'Greengage'],
+        rare: ['Jujube', 'Acai', 'Sloe', 'Marula', 'Nance', 'Mamey Sapote'],
+        deep_cut: ['Umeboshi', 'Pluot', 'Aprium', 'Hog Plum', 'Ambarella'],
+        krillion: ['Safou', 'Pequi', 'Bacupari', 'Imbu', 'Salak']
+      }),
+
+      buildCategory('Name a dinosaur', {
+        plankton: ['Tyrannosaurus Rex', 'Triceratops', 'Velociraptor', 'Stegosaurus', 'Brachiosaurus', 'Pterodactyl', 'Spinosaurus', 'Brontosaurus'],
+        too_clever: ['Ankylosaurus', 'Diplodocus', 'Allosaurus', 'Apatosaurus', 'Iguanodon', 'Dilophosaurus', 'Parasaurolophus', 'Gallimimus'],
+        schooler: ['Carnotaurus', 'Deinonychus', 'Pachycephalosaurus', 'Compsognathus', 'Oviraptor', 'Baryonyx', 'Giganotosaurus', 'Argentinosaurus'],
+        rare: ['Archaeopteryx', 'Utahraptor', 'Therizinosaurus', 'Maiasaura', 'Protoceratops', 'Coelophysis'],
+        deep_cut: ['Microraptor', 'Kentrosaurus', 'Styracosaurus', 'Plateosaurus', 'Herrerasaurus', 'Megalosaurus'],
+        krillion: ['Yi Qi', 'Irritator', 'Dreadnoughtus', 'Nigersaurus', 'Dracorex', 'Patagotitan']
+      }, { 't rex': 'tyrannosaurusrex', 'trex': 'tyrannosaurusrex' }),
+
+      buildCategory('Name an ice cream flavor', {
+        plankton: ['Vanilla', 'Chocolate', 'Strawberry', 'Mint Chocolate Chip', 'Cookies and Cream', 'Cookie Dough', 'Rocky Road', 'Butter Pecan'],
+        too_clever: ['Neapolitan', 'Pistachio', 'Coffee', 'Salted Caramel', 'Birthday Cake', 'Moose Tracks', 'Mango', 'Peach'],
+        schooler: ['French Vanilla', 'Dark Chocolate', 'Cotton Candy', 'Bubblegum', 'Black Raspberry', 'Cherry Garcia', 'Rum Raisin'],
+        rare: ['Matcha', 'Green Tea', 'Dulce de Leche', 'Pralines and Cream', 'Stracciatella', 'Tiramisu', 'Hazelnut'],
+        deep_cut: ['Ube', 'Black Sesame', 'Earl Grey', 'Lavender Honey', 'Spumoni', 'Butter Brickle', 'Hokey Pokey'],
+        krillion: ['Teaberry', 'Blue Moon', 'Superman', 'Bastani Sonnati', 'Kulfi']
+      }, { 'mint chip': 'mintchocolatechip', 'oreo': 'cookiesandcream' }),
+
+      buildCategory('Name a TV sitcom', {
+        plankton: ['Friends', 'The Office', 'Seinfeld', 'Modern Family', 'Parks and Recreation', 'Brooklyn Nine-Nine', 'How I Met Your Mother', 'The Big Bang Theory'],
+        too_clever: ['Full House', 'Fresh Prince of Bel-Air', 'Cheers', 'Frasier', 'Arrested Development', 'Community', 'The Good Place', 'New Girl'],
+        schooler: ['Schitt\'s Creek', 'It\'s Always Sunny in Philadelphia', '30 Rock', 'Scrubs', 'That \'70s Show', 'Malcolm in the Middle', 'Curb Your Enthusiasm', 'Ted Lasso'],
+        rare: ['I Love Lucy', 'The Golden Girls', 'Everybody Loves Raymond', 'Superstore', 'Abbott Elementary', 'Veep'],
+        deep_cut: ['Silicon Valley', 'What We Do in the Shadows', 'The IT Crowd', 'Peep Show', 'Derry Girls', 'Fleabag', 'Freaks and Geeks'],
+        krillion: ['Spaced', 'Father Ted', 'Black Books', 'Better Off Ted', 'NewsRadio']
+      }, { 'parks and rec': 'parksandrecreation', 'himym': 'howimetyourmother', 'b99': 'brooklynninenine' })
+    ];
+
+    // =========================================================================
+    // 5. OPTIONAL GEMINI API VALIDATION FALLBACK (2.4S TIMEOUT)
+    // =========================================================================
+    async function verifyWithGeminiFallback(categoryObj, rawAnswer) {
+      const apiKey = "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2400);
+
+      const prompt = `Referee for Puffer Party trivia.
+Category: "${categoryObj.prompt}"
+Answer: "${rawAnswer}"
+Is this factually valid? Return strict JSON: {"valid": boolean, "canonical": string, "tier": "plankton"|"too_clever"|"schooler"|"rare"|"deep_cut"|"krillion"}`;
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  valid: { type: "BOOLEAN" },
+                  canonical: { type: "STRING" },
+                  tier: { type: "STRING", enum: ["plankton", "too_clever", "schooler", "rare", "deep_cut", "krillion"] }
+                },
+                required: ["valid", "canonical", "tier"]
+              }
+            }
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const json = await res.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) return null;
+        const parsed = JSON.parse(text);
+        if (parsed && parsed.valid && parsed.canonical) {
+          return { canonical: parsed.canonical.trim(), tier: RARITY_TIERS[parsed.tier] ? parsed.tier : 'rare' };
+        }
+        return { invalid: true };
+      } catch (_) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 6. APPLICATION STATE (SOLO + PASS & PLAY + CROSS-TAB ONLINE ROOM)
+    // =========================================================================
+    const clientUid = 'diver_' + Math.random().toString(36).slice(2, 9);
+    let roomChannel = null;
+
+    const state = {
+      lobbyMode: 'solo', // 'solo' | 'passplay' | 'online'
+      playerName: 'lucas',
+      tokenId: 'krill',
+
+      // Solo Config (6 Players & 2 Hearts default like screenshot!)
+      soloSize: 6,
+      soloTimer: 12,
+      soloHearts: 2,
+      soloDiff: 'balanced',
+      rotationMode: 'classic_chain', // 'classic_chain' | 'each_turn'
+
+      // Pass & Play Config
+      ppCount: 3,
+      ppTimer: 12,
+      ppHearts: 3,
+      ppNames: ['goons', 'Luke', 'will', 'onice', 'owl'],
+
+      // Online Room Config
+      roomCode: null,
+      roomState: null,
+
+      // Active Arena State
+      inMatch: false,
+      matchMode: 'solo',
+      turnDuration: 12,
+      startingHearts: 2,
+      players: [],
+      activeIdx: 0,
+      turnNumber: 1,
+      categoryNumber: 1,
+      categoryIdx: 0,
+      turnStartedAt: 0,
+      usedNorms: new Set(),
+      usedCatIndices: new Set(),
+      chatMessages: [],
+      unreadChatCount: 1,
+      chatDrawerOpen: false,
+
+      // Runtime Timers
+      isPopping: false,
+      isVerifying: false,
+      lastWholeSec: -1,
+      rafId: null,
+      botTimeoutId: null,
+      popTimeoutId: null
+    };
+
+    // =========================================================================
+    // 7. DOM REFERENCES
+    // =========================================================================
+    const dom = {
+      appShell: document.getElementById('app-shell'),
+      coralFlash: document.getElementById('coral-flash-overlay'),
+      lobbyView: document.getElementById('lobby-view'),
+      arenaView: document.getElementById('arena-view'),
+
+      // Lobby
+      lobbySfxBtn: document.getElementById('lobby-sfx-btn'),
+      lobbySfxIcon: document.getElementById('lobby-sfx-icon'),
+      lobbySfxText: document.getElementById('lobby-sfx-text'),
+      lobbyHowtoBtn: document.getElementById('lobby-howto-btn'),
+      playerNameInput: document.getElementById('player-name-input'),
+      randomNameBtn: document.getElementById('random-name-btn'),
+      tokenPickerGrid: document.getElementById('token-picker-grid'),
+      selectedTokenLabel: document.getElementById('selected-token-label'),
+
+      setupSoloSection: document.getElementById('setup-solo-section'),
+      setupPassplaySection: document.getElementById('setup-passplay-section'),
+      setupOnlineSection: document.getElementById('setup-online-section'),
+
+      soloSizeBadge: document.getElementById('solo-size-badge'),
+      soloTimerBadge: document.getElementById('solo-timer-badge'),
+      soloHeartsBadge: document.getElementById('solo-hearts-badge'),
+      soloDiffBadge: document.getElementById('solo-diff-badge'),
+      startSoloBtn: document.getElementById('start-solo-btn'),
+
+      ppCountBadge: document.getElementById('pp-count-badge'),
+      ppTimerBadge: document.getElementById('pp-timer-badge'),
+      ppHeartsBadge: document.getElementById('pp-hearts-badge'),
+      ppNamesGrid: document.getElementById('pp-names-grid'),
+      startPassplayBtn: document.getElementById('start-passplay-btn'),
+
+      onlineEntryCards: document.getElementById('online-entry-cards'),
+      createRoomBtn: document.getElementById('create-room-btn'),
+      joinRoomForm: document.getElementById('join-room-form'),
+      joinCodeInput: document.getElementById('join-code-input'),
+      onlineStatusMsg: document.getElementById('online-status-msg'),
+      onlineStagingPanel: document.getElementById('online-staging-panel'),
+      activeRoomCodeDisplay: document.getElementById('active-room-code-display'),
+      copyCodeBtn: document.getElementById('copy-code-btn'),
+      leaveRoomBtn: document.getElementById('leave-room-btn'),
+      onlineRosterList: document.getElementById('online-roster-list'),
+      startOnlineBtn: document.getElementById('start-online-btn'),
+      guestWaitingBanner: document.getElementById('guest-waiting-banner'),
+
+      // Arena Top HUD
+      arenaMenuBtn: document.getElementById('arena-menu-btn'),
+      arenaLeaveBtn: document.getElementById('arena-leave-btn'),
+      arenaTurnStatus: document.getElementById('arena-turn-status'),
+      arenaSfxBtn: document.getElementById('arena-sfx-btn'),
+      arenaSfxSvgOn: document.getElementById('arena-sfx-svg-on'),
+      arenaSfxSvgOff: document.getElementById('arena-sfx-svg-off'),
+      arenaChatBtn: document.getElementById('arena-chat-btn'),
+      chatUnreadBadge: document.getElementById('chat-unread-badge'),
+
+      categoryNumberLabel: document.getElementById('category-number-label'),
+      turnCountdownPill: document.getElementById('turn-countdown-pill'),
+      categoryPromptHeadline: document.getElementById('category-prompt-headline'),
+      promptTimerBar: document.getElementById('prompt-timer-bar'),
+
+      // Seabed Arena & Pufferfish
+      seabedOvalStage: document.getElementById('seabed-oval-stage'),
+      pedestalsRingLayer: document.getElementById('pedestals-ring-layer'),
+      pipSeabedShadow: document.getElementById('pip-seabed-shadow'),
+      pipInflateWrapper: document.getElementById('pip-inflate-wrapper'),
+      pipShakeWrapper: document.getElementById('pip-shake-wrapper'),
+      pipAimRotator: document.getElementById('pip-aim-rotator'),
+      pipGradTop: document.getElementById('pip-grad-top'),
+      pipGradMid: document.getElementById('pip-grad-mid'),
+      pipGradEdge: document.getElementById('pip-grad-edge'),
+      pipPopBurst: document.getElementById('pip-pop-burst'),
+      popVictimPill: document.getElementById('pop-victim-pill'),
+
+      // Bottom Dock
+      arenaAnswerForm: document.getElementById('arena-answer-form'),
+      inputShakeContainer: document.getElementById('input-shake-container'),
+      arenaAnswerInput: document.getElementById('arena-answer-input'),
+      arenaSendBtn: document.getElementById('arena-send-btn'),
+      dockStatusLeft: document.getElementById('dock-status-left'),
+
+      // Chat Drawer & Modals
+      chatDrawerBackdrop: document.getElementById('chat-drawer-backdrop'),
+      closeChatBtn: document.getElementById('close-chat-btn'),
+      chatMessagesList: document.getElementById('chat-messages-list'),
+      chatSendForm: document.getElementById('chat-send-form'),
+      chatTextInput: document.getElementById('chat-text-input'),
+
+      howtoModal: document.getElementById('howto-modal'),
+      closeHowtoX: document.getElementById('close-howto-x'),
+      closeHowtoCta: document.getElementById('close-howto-cta'),
+
+      victoryModal: document.getElementById('victory-modal'),
+      podiumWinnerToken: document.getElementById('podium-winner-token'),
+      podiumWinnerTitle: document.getElementById('podium-winner-title'),
+      podiumWinnerSubtitle: document.getElementById('podium-winner-subtitle'),
+      podiumStandingsList: document.getElementById('podium-standings-list'),
+      podiumLobbyBtn: document.getElementById('podium-lobby-btn'),
+      podiumRematchBtn: document.getElementById('podium-rematch-btn')
+    };
+
+    function getToken(id) {
+      return MARINE_TOKENS.find(t => t.id === id) || MARINE_TOKENS[0];
+    }
+
+    // =========================================================================
+    // 8. LOBBY RENDERING & PILL SELECTOR HELPERS
+    // =========================================================================
+    function renderTokenPicker() {
+      dom.tokenPickerGrid.innerHTML = MARINE_TOKENS.map(tok => {
+        const selected = tok.id === state.tokenId;
+        return `
+          <button
+            type="button"
+            data-tok="${tok.id}"
+            class="tok-card-btn tactile-btn p-2.5 rounded-2xl flex flex-col items-center gap-1 cursor-pointer transition-all ${
+              selected
+                ? 'bg-sky-400/20 border-2 border-sky-300 shadow-[0_0_18px_rgba(56,189,248,0.3)]'
+                : 'marine-subcard hover:border-sky-300/35 opacity-80 hover:opacity-100'
+            }"
+          >
+            <div>${tok.render(34)}</div>
+            <span class="font-mono text-[9px] font-bold ${selected ? 'text-white' : 'text-slate-400'}">${tok.name.split(' ')[1] || tok.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeTok = getToken(state.tokenId);
+      dom.selectedTokenLabel.textContent = activeTok.name;
+      dom.selectedTokenLabel.style.color = activeTok.glow;
+
+      dom.tokenPickerGrid.querySelectorAll('.tok-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tokenId = btn.dataset.tok;
+          renderTokenPicker();
+          syncOnlineLobbyMember();
+        });
+      });
+    }
+
+    function paintPillButtons(selector, isMatchFn) {
+      document.querySelectorAll(selector).forEach(btn => {
+        const active = isMatchFn(btn);
+        if (active) {
+          btn.classList.add('bg-sky-400', 'text-slate-950', 'shadow-sm');
+          btn.classList.remove('bg-slate-950/65', 'text-slate-300', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-sky-400', 'text-slate-950', 'shadow-sm');
+          btn.classList.add('bg-slate-950/65', 'text-slate-300', 'hover:text-white');
+        }
+      });
+    }
+
+    function updateLobbyPills() {
+      // Mode Switcher
+      document.querySelectorAll('.mode-pill-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.lobbyMode;
+        if (active) {
+          btn.classList.add('bg-sky-400', 'text-slate-950', 'shadow-md');
+          btn.classList.remove('text-slate-300', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-sky-400', 'text-slate-950', 'shadow-md');
+          btn.classList.add('text-slate-300', 'hover:text-white');
+        }
+      });
+
+      dom.setupSoloSection.classList.toggle('hidden', state.lobbyMode !== 'solo');
+      dom.setupPassplaySection.classList.toggle('hidden', state.lobbyMode !== 'passplay');
+      dom.setupOnlineSection.classList.toggle('hidden', state.lobbyMode !== 'online');
+
+      // Solo Badges & Pills
+      dom.soloSizeBadge.textContent = `${state.soloSize} Players`;
+      dom.soloTimerBadge.textContent = `${state.soloTimer}s / turn`;
+      dom.soloHeartsBadge.textContent = `${state.soloHearts} ❤️`;
+      dom.soloDiffBadge.textContent = state.soloDiff[0].toUpperCase() + state.soloDiff.slice(1);
+
+      paintPillButtons('.solo-size-pill', b => Number(b.dataset.soloSize) === state.soloSize);
+      paintPillButtons('.solo-timer-pill', b => Number(b.dataset.soloTimer) === state.soloTimer);
+      paintPillButtons('.solo-hearts-pill', b => Number(b.dataset.soloHearts) === state.soloHearts);
+      paintPillButtons('.solo-diff-pill', b => b.dataset.soloDiff === state.soloDiff);
+      paintPillButtons('.rot-pill-btn', b => b.dataset.rot === state.rotationMode);
+
+      // Pass & Play Badges & Pills
+      dom.ppCountBadge.textContent = `${state.ppCount} Players`;
+      dom.ppTimerBadge.textContent = `${state.ppTimer}s`;
+      dom.ppHeartsBadge.textContent = `${state.ppHearts} ❤️`;
+
+      paintPillButtons('.pp-count-pill', b => Number(b.dataset.ppCount) === state.ppCount);
+      paintPillButtons('.pp-timer-pill', b => Number(b.dataset.ppTimer) === state.ppTimer);
+      paintPillButtons('.pp-hearts-pill', b => Number(b.dataset.ppHearts) === state.ppHearts);
+
+      const needed = state.ppCount - 1;
+      let inputsHtml = '';
+      for (let i = 0; i < needed; i++) {
+        const tok = MARINE_TOKENS[(i + 1) % MARINE_TOKENS.length];
+        const val = state.ppNames[i] || `Player ${i + 2}`;
+        inputsHtml += `
+          <div class="flex items-center gap-2.5 px-3 py-2 rounded-2xl marine-subcard">
+            <div class="shrink-0">${tok.render(26)}</div>
+            <input
+              type="text"
+              maxlength="14"
+              data-pp-idx="${i}"
+              value="${val}"
+              placeholder="Player ${i + 2}"
+              class="pp-name-field w-full bg-transparent text-xs font-bold text-white focus:outline-none"
+            />
+          </div>
+        `;
+      }
+      dom.ppNamesGrid.innerHTML = inputsHtml;
+      dom.ppNamesGrid.querySelectorAll('.pp-name-field').forEach(inp => {
+        inp.addEventListener('input', e => {
+          state.ppNames[Number(e.target.dataset.ppIdx)] = e.target.value;
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. CROSS-TAB ONLINE ROOM MULTIPLAYER (BROADCASTCHANNEL + LOCALSTORAGE)
+    // =========================================================================
+    function roomStorageKey(code) {
+      return `puffer_party_room_${code}`;
+    }
+
+    function readRoom(code) {
+      try {
+        const raw = localStorage.getItem(roomStorageKey(code));
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeAndBroadcastRoom(roomObj) {
+      try {
+        localStorage.setItem(roomStorageKey(roomObj.code), JSON.stringify(roomObj));
+      } catch (_) {}
+      if (roomChannel) {
+        roomChannel.postMessage({ type: 'ROOM_SYNC', code: roomObj.code, room: roomObj });
+      }
+      handleIncomingRoomSync(roomObj);
+    }
+
+    function bindRoomChannel(code) {
+      if (roomChannel) roomChannel.close();
+      state.roomCode = code;
+      if ('BroadcastChannel' in window) {
+        roomChannel = new BroadcastChannel(`puffer_room_chan_${code}`);
+        roomChannel.onmessage = (ev) => {
+          if (ev.data?.type === 'ROOM_SYNC' && ev.data.code === code) {
+            handleIncomingRoomSync(ev.data.room);
+          }
+        };
+      }
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === roomStorageKey(code) && ev.newValue) {
+          try {
+            handleIncomingRoomSync(JSON.parse(ev.newValue));
+          } catch (_) {}
+        }
+      });
+    }
+
+    function createOnlineRoom() {
+      sfx.unlock();
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+
+      const myName = (dom.playerNameInput.value || '').trim() || 'lucas';
+      state.playerName = myName;
+
+      const roomObj = {
+        code,
+        hostUid: clientUid,
+        status: 'lobby',
+        turnDuration: 12,
+        startingHearts: 2,
+        players: [{
+          uid: clientUid,
+          name: myName,
+          tokenId: state.tokenId,
+          isBot: false,
+          hearts: 2,
+          score: 0,
+          eliminated: false,
+          eliminatedOrder: 0,
+          bubbleText: '',
+          bubbleInvalid: false
+        }],
+        game: null
+      };
+
+      bindRoomChannel(code);
+      writeAndBroadcastRoom(roomObj);
+    }
+
+    function joinOnlineRoom(e) {
+      e.preventDefault();
+      sfx.unlock();
+      const code = (dom.joinCodeInput.value || '').trim().toUpperCase();
+      if (code.length !== 4) {
+        dom.onlineStatusMsg.textContent = 'Enter a 4-letter Room Code (e.g. KRL4).';
+        dom.onlineStatusMsg.classList.remove('hidden');
+        return;
+      }
+
+      const existing = readRoom(code);
+      if (!existing) {
+        dom.onlineStatusMsg.textContent = `Room "${code}" not found in this browser. Create one or open another tab!`;
+        dom.onlineStatusMsg.classList.remove('hidden');
+        return;
+      }
+
+      dom.onlineStatusMsg.classList.add('hidden');
+      const myName = (dom.playerNameInput.value || '').trim() || 'Diver';
+      state.playerName = myName;
+
+      if (!existing.players.some(p => p.uid === clientUid)) {
+        existing.players.push({
+          uid: clientUid,
+          name: myName,
+          tokenId: state.tokenId,
+          isBot: false,
+          hearts: existing.startingHearts || 2,
+          score: 0,
+          eliminated: false,
+          eliminatedOrder: 0,
+          bubbleText: '',
+          bubbleInvalid: false
+        });
+      }
+
+      bindRoomChannel(code);
+      writeAndBroadcastRoom(existing);
+    }
+
+    function syncOnlineLobbyMember() {
+      if (!state.roomCode || !state.roomState || state.roomState.status !== 'lobby') return;
+      const room = { ...state.roomState };
+      const me = room.players.find(p => p.uid === clientUid);
+      if (!me) return;
+      me.name = (dom.playerNameInput.value || '').trim() || me.name;
+      me.tokenId = state.tokenId;
+      writeAndBroadcastRoom(room);
+    }
+
+    function handleIncomingRoomSync(room) {
+      if (!room) return;
+      state.roomState = room;
+
+      if (room.status === 'lobby') {
+        dom.onlineEntryCards.classList.add('hidden');
+        dom.onlineStagingPanel.classList.remove('hidden');
+        dom.activeRoomCodeDisplay.textContent = room.code;
+
+        const isHost = room.hostUid === clientUid;
+        dom.startOnlineBtn.classList.toggle('hidden', !isHost);
+        dom.guestWaitingBanner.classList.toggle('hidden', isHost);
+
+        dom.onlineRosterList.innerHTML = room.players.map(p => {
+          const tok = getToken(p.tokenId);
+          return `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/65 border border-sky-400/20">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="shrink-0">${tok.render(28)}</div>
+                <span class="text-xs font-bold text-white truncate">${p.name}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-sky-400/15 font-mono text-[10px] font-bold text-sky-300">
+                ${p.uid === room.hostUid ? 'HOST' : 'READY'}
+              </span>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (room.status === 'playing' && room.game) {
+        const wasTurn = state.turnNumber;
+        state.matchMode = 'online';
+        state.inMatch = true;
+        state.players = room.players;
+        state.turnDuration = room.turnDuration || 12;
+        state.startingHearts = room.startingHearts || 2;
+        state.activeIdx = room.game.activeIdx;
+        state.turnNumber = room.game.turnNumber;
+        state.categoryNumber = room.game.categoryNumber;
+        state.categoryIdx = room.game.categoryIdx;
+        state.usedNorms = new Set(room.game.usedNorms || []);
+
+        dom.lobbyView.classList.add('hidden');
+        dom.arenaView.classList.remove('hidden');
+
+        if (!state.inMatch || wasTurn !== state.turnNumber || !state.rafId) {
+          state.turnStartedAt = performance.now();
+          state.isPopping = false;
+          state.lastWholeSec = -1;
+          dom.pipPopBurst.classList.add('hidden');
+          renderArenaAll();
+          if (!state.rafId) startTimerLoop();
+          if (room.hostUid === clientUid) scheduleBotIfNeeded();
+        } else {
+          renderPedestalRing();
+          pointPufferAtActivePlayer();
+        }
+      } else if (room.status === 'finished' && room.game?.winnerUid) {
+        state.inMatch = false;
+        stopLoops();
+        const win = room.players.find(p => p.uid === room.game.winnerUid) || room.players[0];
+        showVictoryPodium(win);
+      }
+    }
+
+    function startOnlineRoomMatch() {
+      const room = state.roomState;
+      if (!room || room.hostUid !== clientUid) return;
+
+      const list = room.players.map(p => ({
+        ...p,
+        hearts: room.startingHearts || 2,
+        score: 0,
+        eliminated: false,
+        eliminatedOrder: 0,
+        bubbleText: '',
+        bubbleInvalid: false
+      }));
+
+      let botIdx = 0;
+      while (list.length < 4) {
+        const bp = BOT_POOL[botIdx % BOT_POOL.length];
+        list.push({
+          uid: `bot_${botIdx}_${Date.now()}`,
+          name: bp.name,
+          tokenId: bp.tokenId,
+          isBot: true,
+          hearts: room.startingHearts || 2,
+          score: 0,
+          eliminated: false,
+          eliminatedOrder: 0,
+          bubbleText: '',
+          bubbleInvalid: false
+        });
+        botIdx++;
+      }
+
+      room.status = 'playing';
+      room.players = list;
+      room.game = {
+        activeIdx: 0,
+        turnNumber: 1,
+        categoryNumber: 1,
+        categoryIdx: 0,
+        usedNorms: [],
+        winnerUid: null
+      };
+      writeAndBroadcastRoom(room);
+    }
+
+    // =========================================================================
+    // 10. LOCAL MATCH ENGINE (SOLO VS BOTS & PASS & PLAY)
+    // =========================================================================
+    function pickNextCategory(excludeIdx = -1) {
+      if (state.usedCatIndices.size >= CATEGORY_BANK.length - 1) {
+        state.usedCatIndices.clear();
+      }
+      let idx = Math.floor(Math.random() * CATEGORY_BANK.length);
+      let guard = 0;
+      while ((idx === excludeIdx || state.usedCatIndices.has(idx)) && guard < 40) {
+        idx = (idx + 1) % CATEGORY_BANK.length;
+        guard++;
+      }
+      state.usedCatIndices.add(idx);
+      return idx;
+    }
+
+    function nextAlivePlayerIndex(list, current) {
+      const n = list.length;
+      for (let step = 1; step <= n; step++) {
+        const candidate = (current + step) % n;
+        if (!list[candidate].eliminated) return candidate;
+      }
+      return current;
+    }
+
+    function startLocalMatch(mode) {
+      sfx.unlock();
+      stopLoops();
+
+      const p1Name = (dom.playerNameInput.value || '').trim() || 'lucas';
+      state.playerName = p1Name;
+      state.matchMode = mode;
+      state.inMatch = true;
+      state.isPopping = false;
+      state.isVerifying = false;
+      state.turnNumber = 1;
+      state.categoryNumber = 1;
+      state.usedNorms.clear();
+      state.usedCatIndices.clear();
+      state.chatMessages = [];
+      state.unreadChatCount = 1;
+
+      if (mode === 'solo') {
+        state.turnDuration = state.soloTimer;
+        state.startingHearts = state.soloHearts;
+
+        const roster = [{
+          uid: 'p1_human',
+          name: p1Name,
+          tokenId: state.tokenId,
+          isBot: false,
+          hearts: state.startingHearts,
+          score: 0,
+          eliminated: false,
+          eliminatedOrder: 0,
+          bubbleText: '',
+          bubbleInvalid: false
+        }];
+
+        for (let i = 1; i < state.soloSize; i++) {
+          const bot = BOT_POOL[(i - 1) % BOT_POOL.length];
+          roster.push({
+            uid: `bot_${i}`,
+            name: bot.name,
+            tokenId: bot.tokenId,
+            isBot: true,
+            hearts: state.startingHearts,
+            score: 0,
+            eliminated: false,
+            eliminatedOrder: 0,
+            bubbleText: '',
+            bubbleInvalid: false
+          });
+        }
+        state.players = roster;
+      } else {
+        state.turnDuration = state.ppTimer;
+        state.startingHearts = state.ppHearts;
+
+        const roster = [{
+          uid: 'pp_1',
+          name: p1Name,
+          tokenId: state.tokenId,
+          isBot: false,
+          hearts: state.startingHearts,
+          score: 0,
+          eliminated: false,
+          eliminatedOrder: 0,
+          bubbleText: '',
+          bubbleInvalid: false
+        }];
+
+        for (let i = 1; i < state.ppCount; i++) {
+          const tok = MARINE_TOKENS[i % MARINE_TOKENS.length];
+          const nm = (state.ppNames[i - 1] || '').trim() || `Player ${i + 1}`;
+          roster.push({
+            uid: `pp_${i + 1}`,
+            name: nm,
+            tokenId: tok.id,
+            isBot: false,
+            hearts: state.startingHearts,
+            score: 0,
+            eliminated: false,
+            eliminatedOrder: 0,
+            bubbleText: '',
+            bubbleInvalid: false
+          });
+        }
+        state.players = roster;
+      }
+
+      // Start on Category 1 ("Name a city that has hosted the Summer or Winter Olympics")!
+      state.categoryIdx = 0;
+      state.usedCatIndices.add(0);
+      state.activeIdx = 0;
+      state.turnStartedAt = performance.now();
+      state.lastWholeSec = -1;
+
+      pushChatEntry('SYSTEM', `Category 1 started! ${state.players[0].name} goes first.`, true);
+
+      dom.victoryModal.classList.add('hidden');
+      dom.lobbyView.classList.add('hidden');
+      dom.arenaView.classList.remove('hidden');
+      dom.pipPopBurst.classList.add('hidden');
+
+      renderArenaAll();
+      startTimerLoop();
+      scheduleBotIfNeeded();
+    }
+
+    function advanceTurn(newCategory) {
+      state.isPopping = false;
+      state.isVerifying = false;
+      state.turnNumber += 1;
+      state.activeIdx = nextAlivePlayerIndex(state.players, state.activeIdx);
+      state.turnStartedAt = performance.now();
+      state.lastWholeSec = -1;
+      dom.pipPopBurst.classList.add('hidden');
+
+      if (newCategory) {
+        state.categoryNumber += 1;
+        state.categoryIdx = pickNextCategory(state.categoryIdx);
+        state.usedNorms.clear();
+        state.players.forEach(p => {
+          p.bubbleText = '';
+          p.bubbleInvalid = false;
+        });
+      }
+
+      renderArenaAll();
+      scheduleBotIfNeeded();
+    }
+
+    function triggerTimeoutPop() {
+      if (state.isPopping || !state.inMatch) return;
+      state.isPopping = true;
+      if (state.botTimeoutId) {
+        clearTimeout(state.botTimeoutId);
+        state.botTimeoutId = null;
+      }
+
+      const victim = state.players[state.activeIdx];
+      victim.hearts = Math.max(0, victim.hearts - 1);
+      if (victim.hearts <= 0) {
+        victim.eliminated = true;
+        victim.eliminatedOrder = state.players.filter(p => p.eliminated).length;
+      }
+
+      const msg = victim.eliminated
+        ? `POP! ${victim.name} is out!`
+        : `POP! ${victim.name} lost 1 ❤️!`;
+
+      sfx.playPop();
+      dom.popVictimPill.textContent = msg;
+      dom.pipPopBurst.classList.remove('hidden');
+      dom.pipInflateWrapper.style.transform = 'scale(1.85)';
+
+      // Screen shake + coral flash
+      dom.appShell.classList.remove('animate-screen-shake');
+      void dom.appShell.offsetWidth;
+      dom.appShell.classList.add('animate-screen-shake');
+
+      dom.coralFlash.classList.remove('hidden', 'animate-coral-flash');
+      void dom.coralFlash.offsetWidth;
+      dom.coralFlash.classList.add('animate-coral-flash');
+      setTimeout(() => dom.coralFlash.classList.add('hidden'), 560);
+
+      pushChatEntry('POP!', msg, true);
+      renderPedestalRing();
+      updateDockState();
+
+      if (state.matchMode === 'online' && state.roomState) {
+        const survivors = state.players.filter(p => !p.eliminated);
+        if (survivors.length <= 1) {
+          state.roomState.status = 'finished';
+          state.roomState.game.winnerUid = (survivors[0] || victim).uid;
+          writeAndBroadcastRoom(state.roomState);
+          return;
+        }
+        setTimeout(() => {
+          if (!state.inMatch) return;
+          state.roomState.game.activeIdx = nextAlivePlayerIndex(state.players, state.activeIdx);
+          state.roomState.game.turnNumber += 1;
+          state.roomState.game.categoryNumber += 1;
+          state.roomState.game.categoryIdx = pickNextCategory(state.categoryIdx);
+          state.roomState.game.usedNorms = [];
+          state.players.forEach(p => { p.bubbleText = ''; p.bubbleInvalid = false; });
+          writeAndBroadcastRoom(state.roomState);
+        }, 1600);
+        return;
+      }
+
+      state.popTimeoutId = setTimeout(() => {
+        if (!state.inMatch) return;
+        const alive = state.players.filter(p => !p.eliminated);
+        if (alive.length <= 1) {
+          const winner = alive[0] || victim;
+          state.inMatch = false;
+          stopLoops();
+          showVictoryPodium(winner);
+        } else {
+          // Always advance to a fresh category after a POP
+          advanceTurn(true);
+        }
+      }, 1750);
+    }
+
+    // =========================================================================
+    // 11. OVAL SEABED PEDESTALS & DIRECTIONAL PUFFERFISH AIMING
+    // =========================================================================
+    function computeSeatCoordinates(totalSeats) {
+      // Matches the exact oval layout of the reference screenshot:
+      // Seat 0 ("lucas") at bottom center (90 deg), going clockwise around the seabed!
+      const coords = [];
+      for (let i = 0; i < totalSeats; i++) {
+        const angleRad = (Math.PI / 2) + (i / totalSeats) * (Math.PI * 2);
+        const rx = totalSeats <= 4 ? 34 : 38; // % horizontal radius
+        const ry = totalSeats <= 4 ? 32 : 36; // % vertical radius
+        const xPct = 50 + Math.cos(angleRad) * rx;
+        const yPct = 53 + Math.sin(angleRad) * ry;
+        coords.push({ xPct, yPct, angleRad });
+      }
+      return coords;
+    }
+
+    function pointPufferAtActivePlayer() {
+      const total = state.players.length;
+      if (!total) return;
+      const coords = computeSeatCoordinates(total);
+      const target = coords[state.activeIdx] || coords[0];
+
+      // Center of Pip is at (50%, 54%)
+      const dx = target.xPct - 50;
+      const dy = target.yPct - 54;
+      const deg = Math.atan2(dy, dx) * (180 / Math.PI);
+
+      dom.pipAimRotator.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+    }
+
+    function renderPedestalRing() {
+      const total = state.players.length;
+      const coords = computeSeatCoordinates(total);
+
+      dom.pedestalsRingLayer.innerHTML = state.players.map((p, idx) => {
+        const pos = coords[idx];
+        const tok = getToken(p.tokenId);
+        const isActive = idx === state.activeIdx && !p.eliminated;
+        const pedestalSvg = PEDESTAL_SVGS[idx % PEDESTAL_SVGS.length];
+
+        // Depth perspective scaling (top seats slightly smaller, bottom seats slightly larger)
+        const depthNorm = (pos.yPct - 17) / 72; // 0 at top, 1 at bottom
+        const scale = (0.86 + depthNorm * 0.22).toFixed(2);
+        const zIndex = Math.round(10 + depthNorm * 15);
+
+        // Hearts row (pink filled hearts + dark empty hearts like screenshot)
+        let heartsHtml = '';
+        for (let h = 0; h < state.startingHearts; h++) {
+          if (h < p.hearts) {
+            heartsHtml += `<span class="text-[11px] leading-none text-rose-400 drop-shadow-[0_0_4px_rgba(251,113,133,0.7)]">♥</span>`;
+          } else {
+            heartsHtml += `<span class="text-[11px] leading-none text-slate-900/85">♥</span>`;
+          }
+        }
+
+        // Floating Answer Speech Pill beside/above the player's pedestal (like screenshot!)
+        const bubbleHtml = p.bubbleText ? `
+          <div
+            class="animate-bubble-pop absolute -top-9 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full whitespace-nowrap font-mono text-[11px] font-bold shadow-lg border ${
+              p.bubbleInvalid
+                ? 'bg-slate-950/95 border-amber-400/75 text-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.35)]'
+                : 'bg-slate-950/90 border-sky-300/35 text-slate-100 shadow-[0_6px_16px_rgba(2,10,20,0.75)]'
+            }"
+          >
+            ${p.bubbleText.toLowerCase()}
+          </div>
+        ` : '';
+
+        return `
+          <div
+            style="left: ${pos.xPct.toFixed(2)}%; top: ${pos.yPct.toFixed(2)}%; transform: translate(-50%, -50%) scale(${scale}); z-index: ${zIndex};"
+            class="absolute flex flex-col items-center transition-all duration-300 ${p.eliminated ? 'opacity-40 grayscale' : ''}"
+          >
+            ${bubbleHtml}
+
+            <!-- Glowing Active Turn Halo Ring Around Pedestal -->
+            ${isActive ? `
+              <div class="animate-ring-pulse absolute top-2 w-20 h-14 rounded-full border-2 border-amber-300/80 bg-amber-300/15 shadow-[0_0_24px_rgba(250,204,21,0.55)] pointer-events-none"></div>
+            ` : ''}
+
+            <!-- Bioluminescent Sea Creature Token Hovering Over Stone Pedestal -->
+            <div class="relative z-10 -mb-2.5 ${isActive ? 'animate-float-bob' : ''}">
+              ${tok.render(36)}
+            </div>
+
+            <!-- Seabed Stone/Coral Pedestal -->
+            <svg class="w-[72px] h-[34px] overflow-visible" viewBox="0 0 72 34" aria-hidden="true">
+              ${pedestalSvg}
+            </svg>
+
+            <!-- Player Name & Pink/Dark Hearts -->
+            <div class="-mt-0.5 flex flex-col items-center">
+              <span class="font-mono text-[11px] font-bold tracking-tight px-2 py-0.2 rounded-full ${
+                isActive ? 'text-amber-200 bg-slate-950/65' : 'text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]'
+              }">
+                ${p.name}
+              </span>
+              <div class="flex items-center gap-0.5 -mt-0.5">
+                ${heartsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 12. ANSWER VALIDATION, BOT AI & SUBMIT HANDLER
+    // =========================================================================
+    function matchCategoryAnswer(catObj, rawInput) {
+      const norm = normalizeText(rawInput);
+      if (!norm) return null;
+      const resolved = catObj.aliasMap[norm] || norm;
+      const stem = singularStem(resolved);
+
+      for (const item of catObj.entries) {
+        if (item.norm === resolved || item.stem === stem) {
+          return { canonical: item.canonical, norm: item.norm, tier: item.tier };
+        }
+      }
+
+      for (const item of catObj.entries) {
+        if (item.norm.length >= 5 && levenshtein(resolved, item.norm) <= 1) {
+          return { canonical: item.canonical, norm: item.norm, tier: item.tier };
+        }
+      }
+      return null;
+    }
+
+    function pickBotAnswer(catObj, diff) {
+      const avail = catObj.entries.filter(e => !state.usedNorms.has(e.norm));
+      if (!avail.length) return null;
+
+      const weighted = avail.map(entry => {
+        let w = 12;
+        if (diff === 'chill') {
+          w = entry.tier === 'plankton' ? 35 : entry.tier === 'too_clever' ? 25 : 8;
+        } else if (diff === 'krillion') {
+          w = (entry.tier === 'krillion' || entry.tier === 'deep_cut') ? 32 : entry.tier === 'rare' ? 24 : 8;
+        } else {
+          w = (entry.tier === 'schooler' || entry.tier === 'rare') ? 26 : 14;
+        }
+        return { entry, w };
+      });
+
+      const sum = weighted.reduce((a, b) => a + b.w, 0);
+      let r = Math.random() * sum;
+      for (const item of weighted) {
+        r -= item.w;
+        if (r <= 0) return item.entry;
+      }
+      return weighted[0].entry;
+    }
+
+    function scheduleBotIfNeeded() {
+      if (state.botTimeoutId) {
+        clearTimeout(state.botTimeoutId);
+        state.botTimeoutId = null;
+      }
+      if (!state.inMatch || state.isPopping) return;
+      if (state.matchMode === 'online' && state.roomState?.hostUid !== clientUid) return;
+
+      const activeP = state.players[state.activeIdx];
+      if (!activeP || !activeP.isBot || activeP.eliminated) return;
+
+      const turnSnap = state.turnNumber;
+      const delayMs = state.soloDiff === 'chill'
+        ? (2200 + Math.random() * 1900)
+        : state.soloDiff === 'krillion'
+          ? (1150 + Math.random() * 1100)
+          : (1550 + Math.random() * 1650);
+
+      state.botTimeoutId = setTimeout(() => {
+        if (!state.inMatch || state.isPopping || state.turnNumber !== turnSnap) return;
+        const cat = CATEGORY_BANK[state.categoryIdx];
+        const pick = pickBotAnswer(cat, state.soloDiff);
+        if (!pick) return; // Bot times out if exhausted
+        acceptValidAnswer(activeP, pick.canonical, pick.norm, pick.tier);
+      }, delayMs);
+    }
+
+    function acceptValidAnswer(playerObj, canonical, norm, tier) {
+      const meta = RARITY_TIERS[tier] || RARITY_TIERS.schooler;
+      playerObj.score += meta.points;
+      playerObj.bubbleText = canonical;
+      playerObj.bubbleInvalid = false;
+
+      state.usedNorms.add(norm);
+      sfx.playPass(tier);
+      pushChatEntry(playerObj.name, `${canonical} (+${meta.points} pts)`, false);
+
+      if (state.matchMode === 'online' && state.roomState) {
+        const nextIdx = nextAlivePlayerIndex(state.players, state.activeIdx);
+        const freshCat = state.rotationMode === 'each_turn';
+        state.roomState.players = state.players;
+        state.roomState.game.activeIdx = nextIdx;
+        state.roomState.game.turnNumber += 1;
+        if (freshCat) {
+          state.roomState.game.categoryNumber += 1;
+          state.roomState.game.categoryIdx = pickNextCategory(state.categoryIdx);
+          state.roomState.game.usedNorms = [];
+          state.players.forEach(p => { p.bubbleText = ''; p.bubbleInvalid = false; });
+        } else {
+          state.roomState.game.usedNorms = Array.from(state.usedNorms);
+        }
+        writeAndBroadcastRoom(state.roomState);
+        return;
+      }
+
+      advanceTurn(state.rotationMode === 'each_turn');
+    }
+
+    function showInvalidSpeechBubble(playerObj, rawText, reason) {
+      sfx.playReject();
+      playerObj.bubbleText = rawText;
+      playerObj.bubbleInvalid = true;
+      renderPedestalRing();
+
+      dom.dockStatusLeft.textContent = reason;
+      dom.dockStatusLeft.className = 'font-bold text-amber-300 truncate';
+
+      dom.inputShakeContainer.classList.remove('animate-input-shake');
+      void dom.inputShakeContainer.offsetWidth;
+      dom.inputShakeContainer.classList.add('animate-input-shake');
+      dom.arenaAnswerInput.focus();
+      dom.arenaAnswerInput.select();
+    }
+
+    async function handleArenaSubmit(e) {
+      e.preventDefault();
+      if (!state.inMatch || state.isPopping || state.isVerifying) return;
+
+      const activeP = state.players[state.activeIdx];
+      if (!activeP || activeP.isBot || activeP.eliminated) return;
+      if (state.matchMode === 'online' && activeP.uid !== clientUid) return;
+
+      const raw = (dom.arenaAnswerInput.value || '').trim();
+      if (!raw) return;
+
+      const norm = normalizeText(raw);
+      if (state.usedNorms.has(norm)) {
+        showInvalidSpeechBubble(activeP, raw, `"${raw}" was already used!`);
+        return;
+      }
+
+      const catObj = CATEGORY_BANK[state.categoryIdx];
+      const hit = matchCategoryAnswer(catObj, raw);
+      if (hit) {
+        if (state.usedNorms.has(hit.norm)) {
+          showInvalidSpeechBubble(activeP, raw, `"${hit.canonical}" was already used!`);
+          return;
+        }
+        acceptValidAnswer(activeP, hit.canonical, hit.norm, hit.tier);
+        return;
+      }
+
+      // Gemini 2.4s fallback check
+      const turnSnap = state.turnNumber;
+      state.isVerifying = true;
+      dom.arenaSendBtn.disabled = true;
+      dom.arenaSendBtn.textContent = '...';
+
+      const aiHit = await verifyWithGeminiFallback(catObj, raw);
+      state.isVerifying = false;
+      dom.arenaSendBtn.disabled = false;
+      dom.arenaSendBtn.textContent = 'Send';
+
+      if (!state.inMatch || state.isPopping || state.turnNumber !== turnSnap) return;
+
+      if (aiHit && !aiHit.invalid && aiHit.canonical) {
+        const aiNorm = normalizeText(aiHit.canonical);
+        if (state.usedNorms.has(aiNorm)) {
+          showInvalidSpeechBubble(activeP, raw, `"${aiHit.canonical}" was already used!`);
+          return;
+        }
+        catObj.entries.push({ canonical: aiHit.canonical, norm: aiNorm, stem: singularStem(aiNorm), tier: aiHit.tier });
+        acceptValidAnswer(activeP, aiHit.canonical, aiNorm, aiHit.tier);
+      } else {
+        showInvalidSpeechBubble(activeP, raw, `"${raw}" doesn't match this category!`);
+      }
+    }
+
+    // =========================================================================
+    // 13. ARENA RENDERING, PUFFER INFLATION & INDIVIDUAL TURN TIMER LOOP
+    // =========================================================================
+    function renderArenaAll() {
+      const cat = CATEGORY_BANK[state.categoryIdx] || CATEGORY_BANK[0];
+      dom.categoryNumberLabel.textContent = `CATEGORY ${state.categoryNumber}`;
+      dom.categoryPromptHeadline.textContent = cat.prompt;
+
+      const activeP = state.players[state.activeIdx];
+      if (activeP) {
+        dom.arenaTurnStatus.textContent = `${activeP.name}'s turn`;
+      }
+
+      renderPedestalRing();
+      pointPufferAtActivePlayer();
+      updateDockState();
+    }
+
+    function updateDockState() {
+      const activeP = state.players[state.activeIdx];
+      if (!activeP || !state.inMatch || state.isPopping) {
+        dom.arenaAnswerInput.disabled = true;
+        dom.arenaSendBtn.disabled = true;
+        return;
+      }
+
+      const canType = state.matchMode === 'solo'
+        ? !activeP.isBot
+        : state.matchMode === 'passplay'
+          ? true
+          : (!activeP.isBot && activeP.uid === clientUid);
+
+      if (canType) {
+        dom.arenaAnswerInput.disabled = false;
+        dom.arenaSendBtn.disabled = false;
+        dom.arenaAnswerInput.value = '';
+        dom.arenaAnswerInput.placeholder = state.matchMode === 'passplay'
+          ? `${activeP.name}'s turn — type answer...`
+          : 'Type your answer...';
+        dom.dockStatusLeft.textContent = `Pip is pointing at ${activeP.name} — answer fast!`;
+        dom.dockStatusLeft.className = 'font-bold text-sky-300 truncate';
+        setTimeout(() => {
+          if (state.inMatch && !state.isPopping && !dom.arenaAnswerInput.disabled) {
+            dom.arenaAnswerInput.focus();
+          }
+        }, 25);
+      } else {
+        dom.arenaAnswerInput.disabled = true;
+        dom.arenaSendBtn.disabled = true;
+        dom.arenaAnswerInput.value = '';
+        dom.arenaAnswerInput.placeholder = `Waiting for ${activeP.name}...`;
+        dom.dockStatusLeft.textContent = `Pip is pointing at ${activeP.name}...`;
+        dom.dockStatusLeft.className = 'font-bold text-amber-300 truncate';
+      }
+    }
+
+    function lerpHex(hexA, hexB, t) {
+      const a = parseInt(hexA.slice(1), 16);
+      const b = parseInt(hexB.slice(1), 16);
+      const r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
+      const g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
+      const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
+      return `rgb(${r}, ${g}, ${bl})`;
+    }
+
+    function startTimerLoop() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+
+      const tick = (now) => {
+        if (!state.inMatch) return;
+
+        const dur = state.turnDuration || 12;
+        const elapsed = Math.max(0, (now - state.turnStartedAt) / 1000);
+        const remaining = Math.max(0, dur - elapsed);
+        const pctLeft = Math.max(0, Math.min(1, remaining / dur));
+        const pressure = 1 - pctLeft;
+
+        if (!state.isPopping) {
+          dom.turnCountdownPill.textContent = `${remaining.toFixed(1)}s`;
+          dom.promptTimerBar.style.width = `${(pctLeft * 100).toFixed(1)}%`;
+
+          if (pctLeft <= 0.25) {
+            dom.turnCountdownPill.className = 'px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 font-mono text-xs font-extrabold text-rose-300 tabular-nums';
+            dom.promptTimerBar.style.background = 'linear-gradient(90deg, #F43F5E, #FB7185)';
+          } else if (pctLeft <= 0.5) {
+            dom.turnCountdownPill.className = 'px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/40 font-mono text-xs font-extrabold text-amber-300 tabular-nums';
+            dom.promptTimerBar.style.background = 'linear-gradient(90deg, #F59E0B, #FACC15)';
+          } else {
+            dom.turnCountdownPill.className = 'px-2.5 py-0.5 rounded-full bg-slate-950/70 border border-sky-400/25 font-mono text-xs font-extrabold text-sky-300 tabular-nums';
+            dom.promptTimerBar.style.background = 'linear-gradient(90deg, #38BDF8, #34D399)';
+          }
+
+          // Smooth Pufferfish Inflation & Color Shift as the individual turn timer counts down
+          const scale = 1.0 + pressure * 0.62;
+          dom.pipInflateWrapper.style.transform = `scale(${scale.toFixed(3)})`;
+          dom.pipSeabedShadow.style.transform = `scale(${(1 + pressure * 0.45).toFixed(3)})`;
+
+          dom.pipGradTop.setAttribute('stop-color', lerpHex('#FEF08A', '#FDA4AF', pressure));
+          dom.pipGradMid.setAttribute('stop-color', lerpHex('#FACC15', '#F43F5E', pressure));
+          dom.pipGradEdge.setAttribute('stop-color', lerpHex('#D97706', '#9F1239', pressure));
+
+          if (pctLeft < 0.28) {
+            dom.pipShakeWrapper.className = 'animate-pip-panic';
+          } else if (pctLeft < 0.55) {
+            dom.pipShakeWrapper.className = 'animate-pip-warn';
+          } else {
+            dom.pipShakeWrapper.className = 'animate-pip-calm';
+          }
+
+          const wholeSec = Math.ceil(remaining);
+          if (wholeSec <= 4 && wholeSec >= 1 && wholeSec !== state.lastWholeSec) {
+            state.lastWholeSec = wholeSec;
+            sfx.playTick(wholeSec <= 2);
+          }
+
+          if (remaining <= 0) {
+            triggerTimeoutPop();
+          }
+        }
+
+        state.rafId = requestAnimationFrame(tick);
+      };
+
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function stopLoops() {
+      if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+      if (state.botTimeoutId) { clearTimeout(state.botTimeoutId); state.botTimeoutId = null; }
+      if (state.popTimeoutId) { clearTimeout(state.popTimeoutId); state.popTimeoutId = null; }
+    }
+
+    // =========================================================================
+    // 14. CHAT FEED DRAWER & VICTORY PODIUM
+    // =========================================================================
+    function pushChatEntry(sender, text, isSystem = false) {
+      state.chatMessages.push({ sender, text, isSystem });
+      if (!state.chatDrawerOpen) {
+        state.unreadChatCount += 1;
+        dom.chatUnreadBadge.textContent = state.unreadChatCount;
+        dom.chatUnreadBadge.classList.remove('hidden');
+      }
+      renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      dom.chatMessagesList.innerHTML = state.chatMessages.map(m => `
+        <div class="px-3.5 py-2 rounded-2xl ${m.isSystem ? 'bg-sky-400/10 border border-sky-400/20 text-sky-200' : 'marine-subcard text-slate-200'}">
+          <span class="font-mono font-extrabold text-[10px] ${m.isSystem ? 'text-amber-300' : 'text-sky-300'} uppercase mr-1.5">${m.sender}:</span>
+          <span>${m.text}</span>
+        </div>
+      `).join('');
+      dom.chatMessagesList.scrollTop = dom.chatMessagesList.scrollHeight;
+    }
+
+    function showVictoryPodium(winner) {
+      sfx.playVictory();
+      const tok = getToken(winner.tokenId);
+      dom.podiumWinnerToken.innerHTML = tok.render(58);
+      dom.podiumWinnerTitle.textContent = `${winner.name} wins!`;
+      dom.podiumWinnerSubtitle.textContent = `${winner.score || 0} PTS · ${winner.hearts} ❤️ REMAINING`;
+
+      const sorted = [...state.players].sort((a, b) => {
+        if (!a.eliminated && b.eliminated) return -1;
+        if (a.eliminated && !b.eliminated) return 1;
+        if (b.eliminatedOrder !== a.eliminatedOrder) return b.eliminatedOrder - a.eliminatedOrder;
+        return (b.score || 0) - (a.score || 0);
+      });
+
+      dom.podiumStandingsList.innerHTML = sorted.map((p, i) => {
+        const t = getToken(p.tokenId);
+        const first = i === 0;
+        return `
+          <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl ${
+            first ? 'bg-amber-400/15 border border-amber-300/45' : 'marine-subcard'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono text-xs font-extrabold ${first ? 'text-amber-300' : 'text-slate-400'}">#${i + 1}</span>
+              <div class="shrink-0">${t.render(26)}</div>
+              <span class="text-xs sm:text-sm font-bold text-white truncate">${p.name}</span>
+            </div>
+            <div class="font-mono text-xs font-extrabold flex items-center gap-2.5 shrink-0">
+              <span class="text-sky-300">${p.score || 0} pts</span>
+              <span class="${first ? 'text-rose-400' : 'text-slate-500'}">${first ? `${p.hearts}♥` : 'OUT'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      dom.victoryModal.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 15. EVENT BINDINGS & STARTUP
+    // =========================================================================
+    function toggleAudioState() {
+      sfx.enabled = !sfx.enabled;
+      dom.lobbySfxIcon.textContent = sfx.enabled ? '🔊' : '🔇';
+      dom.lobbySfxText.textContent = sfx.enabled ? 'SFX ON' : 'MUTED';
+      dom.arenaSfxSvgOn.classList.toggle('hidden', !sfx.enabled);
+      dom.arenaSfxSvgOff.classList.toggle('hidden', sfx.enabled);
+      if (sfx.enabled) sfx.playPass('schooler');
+    }
+
+    function bindEvents() {
+      dom.lobbySfxBtn.addEventListener('click', toggleAudioState);
+      dom.arenaSfxBtn.addEventListener('click', toggleAudioState);
+
+      dom.lobbyHowtoBtn.addEventListener('click', () => dom.howtoModal.classList.remove('hidden'));
+      dom.arenaMenuBtn.addEventListener('click', () => dom.howtoModal.classList.remove('hidden'));
+      dom.closeHowtoX.addEventListener('click', () => dom.howtoModal.classList.add('hidden'));
+      dom.closeHowtoCta.addEventListener('click', () => dom.howtoModal.classList.add('hidden'));
+
+      document.querySelectorAll('.mode-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lobbyMode = btn.dataset.mode;
+          updateLobbyPills();
+        });
+      });
+
+      dom.playerNameInput.addEventListener('input', () => {
+        state.playerName = dom.playerNameInput.value;
+        syncOnlineLobbyMember();
+      });
+
+      dom.randomNameBtn.addEventListener('click', () => {
+        const pick = SEA_HANDLES[Math.floor(Math.random() * SEA_HANDLES.length)];
+        dom.playerNameInput.value = pick;
+        state.playerName = pick;
+        syncOnlineLobbyMember();
+      });
+
+      // Solo Config Pills
+      document.querySelectorAll('.solo-size-pill').forEach(b => b.addEventListener('click', () => { state.soloSize = Number(b.dataset.soloSize); updateLobbyPills(); }));
+      document.querySelectorAll('.solo-timer-pill').forEach(b => b.addEventListener('click', () => { state.soloTimer = Number(b.dataset.soloTimer); updateLobbyPills(); }));
+      document.querySelectorAll('.solo-hearts-pill').forEach(b => b.addEventListener('click', () => { state.soloHearts = Number(b.dataset.soloHearts); updateLobbyPills(); }));
+      document.querySelectorAll('.solo-diff-pill').forEach(b => b.addEventListener('click', () => { state.soloDiff = b.dataset.soloDiff; updateLobbyPills(); }));
+      document.querySelectorAll('.rot-pill-btn').forEach(b => b.addEventListener('click', () => { state.rotationMode = b.dataset.rot; updateLobbyPills(); }));
+      dom.startSoloBtn.addEventListener('click', () => startLocalMatch('solo'));
+
+      // Pass & Play Config Pills
+      document.querySelectorAll('.pp-count-pill').forEach(b => b.addEventListener('click', () => { state.ppCount = Number(b.dataset.ppCount); updateLobbyPills(); }));
+      document.querySelectorAll('.pp-timer-pill').forEach(b => b.addEventListener('click', () => { state.ppTimer = Number(b.dataset.ppTimer); updateLobbyPills(); }));
+      document.querySelectorAll('.pp-hearts-pill').forEach(b => b.addEventListener('click', () => { state.ppHearts = Number(b.dataset.ppHearts); updateLobbyPills(); }));
+      dom.startPassplayBtn.addEventListener('click', () => startLocalMatch('passplay'));
+
+      // Online Room Controls
+      dom.createRoomBtn.addEventListener('click', createOnlineRoom);
+      dom.joinRoomForm.addEventListener('submit', joinOnlineRoom);
+      dom.startOnlineBtn.addEventListener('click', startOnlineRoomMatch);
+      dom.leaveRoomBtn.addEventListener('click', () => {
+        if (roomChannel) roomChannel.close();
+        state.roomCode = null;
+        state.roomState = null;
+        dom.onlineStagingPanel.classList.add('hidden');
+        dom.onlineEntryCards.classList.remove('hidden');
+      });
+
+      dom.copyCodeBtn.addEventListener('click', () => {
+        if (!state.roomCode) return;
+        const ta = document.createElement('textarea');
+        ta.value = state.roomCode;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          dom.copyCodeBtn.textContent = 'Copied!';
+          setTimeout(() => { dom.copyCodeBtn.textContent = 'Copy Code'; }, 1400);
+        } catch (_) {}
+        document.body.removeChild(ta);
+      });
+
+      // Arena Controls
+      dom.arenaAnswerForm.addEventListener('submit', handleArenaSubmit);
+      dom.arenaLeaveBtn.addEventListener('click', () => {
+        state.inMatch = false;
+        stopLoops();
+        dom.arenaView.classList.add('hidden');
+        dom.lobbyView.classList.remove('hidden');
+      });
+
+      // Chat Drawer
+      dom.arenaChatBtn.addEventListener('click', () => {
+        state.chatDrawerOpen = true;
+        state.unreadChatCount = 0;
+        dom.chatUnreadBadge.classList.add('hidden');
+        dom.chatDrawerBackdrop.classList.remove('hidden');
+        renderChatMessages();
+      });
+      dom.closeChatBtn.addEventListener('click', () => {
+        state.chatDrawerOpen = false;
+        dom.chatDrawerBackdrop.classList.add('hidden');
+      });
+      dom.chatDrawerBackdrop.addEventListener('click', e => {
+        if (e.target === dom.chatDrawerBackdrop) {
+          state.chatDrawerOpen = false;
+          dom.chatDrawerBackdrop.classList.add('hidden');
+        }
+      });
+      dom.chatSendForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const txt = (dom.chatTextInput.value || '').trim();
+        if (!txt) return;
+        dom.chatTextInput.value = '';
+        pushChatEntry(state.playerName || 'lucas', txt, false);
+      });
+
+      // Victory Podium Buttons
+      dom.podiumLobbyBtn.addEventListener('click', () => {
+        dom.victoryModal.classList.add('hidden');
+        dom.arenaView.classList.add('hidden');
+        dom.lobbyView.classList.remove('hidden');
+      });
+      dom.podiumRematchBtn.addEventListener('click', () => {
+        dom.victoryModal.classList.add('hidden');
+        if (state.matchMode === 'online') {
+          startOnlineRoomMatch();
+        } else {
+          startLocalMatch(state.matchMode);
+        }
+      });
+    }
+
+    window.onload = function () {
+      renderTokenPicker();
+      updateLobbyPills();
+      bindEvents();
+    };
+  </script>
+</body>
+</html>
